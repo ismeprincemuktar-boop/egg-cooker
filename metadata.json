@@ -1,0 +1,6 @@
+{
+  "name": "Automatic Electric Egg Cooker Landing Page",
+  "description": "Ultra-high-converting, mobile-first one-product landing page for an Automatic Electric Egg Cooker with real order management and Google Apps Script backend integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
