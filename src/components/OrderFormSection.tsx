@@ -33,7 +33,6 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState<boolean>(false);
   const [lastOrderRecord, setLastOrderRecord] = useState<OrderRecord | null>(null);
-  const [redirectCountdown, setRedirectCountdown] = useState<number>(3);
 
   const getWhatsAppUrl = (record: OrderRecord) => {
     let phone = '07013668167'.replace(/[^0-9]/g, '');
@@ -55,27 +54,47 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
     return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   };
 
+  // Track Purchase Event when Thank You Modal is shown
   useEffect(() => {
-    let interval: any;
     if (showSuccessModal && lastOrderRecord) {
-      setRedirectCountdown(3);
-      const url = getWhatsAppUrl(lastOrderRecord);
+      const numericAmount = parseFloat(lastOrderRecord.totalAmount.replace(/[^0-9.]/g, '')) || 0;
 
-      interval = setInterval(() => {
-        setRedirectCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(interval);
-            window.location.href = url;
-            return 0;
-          }
-          return prev - 1;
+      // Meta / Facebook Pixel Purchase Event
+      if (typeof (window as any).fbq === 'function') {
+        (window as any).fbq('track', 'Purchase', {
+          value: numericAmount,
+          currency: 'NGN',
+          content_name: lastOrderRecord.packageTitle,
+          content_type: 'product',
+          order_id: lastOrderRecord.id,
         });
-      }, 1000);
-    }
+      }
 
-    return () => {
-      if (interval) clearInterval(interval);
-    };
+      // Google Analytics (GTag) Purchase Event
+      if (typeof (window as any).gtag === 'function') {
+        (window as any).gtag('event', 'purchase', {
+          transaction_id: lastOrderRecord.id,
+          value: numericAmount,
+          currency: 'NGN',
+          items: [{ item_name: lastOrderRecord.packageTitle, quantity: lastOrderRecord.quantity }],
+        });
+      }
+
+      // Google Tag Manager (DataLayer) Purchase Event
+      if (Array.isArray((window as any).dataLayer)) {
+        (window as any).dataLayer.push({
+          event: 'purchase',
+          ecommerce: {
+            transaction_id: lastOrderRecord.id,
+            value: numericAmount,
+            currency: 'NGN',
+            items: [{ item_name: lastOrderRecord.packageTitle, quantity: lastOrderRecord.quantity }],
+          },
+        });
+      }
+
+      console.log('Purchase tracked on Thank You Page for order:', lastOrderRecord.id);
+    }
   }, [showSuccessModal, lastOrderRecord]);
 
   // Sync package selection changes
@@ -91,6 +110,7 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setErrorMessage(null);
 
     if (!formData.fullName.trim()) {
@@ -112,16 +132,22 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
 
     setLoading(true);
 
-    // Track Facebook Pixel Purchase event
-    if (typeof window !== 'undefined' && (window as any).fbq) {
+    // Track Form Submission button click with Meta Pixel
+    if (typeof (window as any).fbq === 'function') {
       try {
-        (window as any).fbq('track', 'Purchase', {
+        (window as any).fbq('track', 'Lead', {
+          content_name: selectedPackage.title,
           value: totalPrice,
           currency: 'NGN',
+        });
+        (window as any).fbq('track', 'InitiateCheckout', {
           content_name: selectedPackage.title,
+          value: totalPrice,
+          currency: 'NGN',
+          num_items: formData.quantity,
         });
       } catch (e) {
-        console.error('FB Pixel purchase tracking error:', e);
+        console.warn('Meta Pixel form submit tracking error:', e);
       }
     }
 
@@ -145,34 +171,6 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
         orderBumpItem: '',
         webhookUrl: webhookUrl,
       };
-
-      // Direct client-side post to Google Apps Script Webhook (no-cors)
-      // This guarantees mobile browsers send data directly to Google Sheets even on slow 3G/4G networks
-      try {
-        fetch(webhookUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            orderId: 'EGG-' + Math.floor(100000 + Math.random() * 900000),
-            timestamp: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) + ' (WAT)',
-            name: payload.name,
-            phone: payload.phone,
-            whatsapp: payload.whatsapp,
-            email: payload.email,
-            state: payload.state,
-            city: payload.city,
-            address: payload.address,
-            quantity: payload.quantity,
-            packageTitle: payload.packageTitle,
-            totalAmount: payload.totalAmount,
-            orderBump: 'No',
-            status: 'Pending',
-          }),
-        }).catch((e) => console.warn('Direct mobile client Google Sheets sync warning:', e));
-      } catch (err) {
-        console.warn('Direct mobile sync fetch error:', err);
-      }
 
       const res = await fetch('/api/orders', {
         method: 'POST',
@@ -462,27 +460,16 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
               <CheckCircle2 className="w-12 h-12" />
             </div>
 
-            {/* Required Prompt Copy */}
+            {/* Confirmation Copy */}
             <div className="space-y-2">
               <h3 className="text-2xl sm:text-3xl font-black text-amber-800">
-                Congratulations!
+                Order Confirmed!
               </h3>
               <p className="text-lg font-bold text-stone-950">
-                Your order has been received.
+                Thank you for your purchase.
               </p>
               <p className="text-sm text-stone-600">
-                We are redirecting you to WhatsApp to confirm your delivery details.
-              </p>
-            </div>
-
-            {/* Auto Redirect Alert Box */}
-            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-300 text-center space-y-1">
-              <p className="text-xs font-bold text-emerald-950 flex items-center justify-center gap-1.5">
-                <MessageSquare className="w-4 h-4 fill-emerald-600 text-emerald-600 animate-bounce" />
-                <span>Automatically redirecting to WhatsApp in <span className="font-mono text-emerald-900 font-black text-sm">{redirectCountdown}s</span>...</span>
-              </p>
-              <p className="text-[11px] text-emerald-700">
-                Sending order details to <strong>07013668167</strong> for instant confirmation.
+                Your order has been logged successfully. Our representative will contact you shortly via phone / WhatsApp to confirm dispatch.
               </p>
             </div>
 
@@ -510,7 +497,7 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
               </div>
             </div>
 
-            <div className="pt-1 space-y-2">
+            <div className="pt-1">
               <a
                 href={getWhatsAppUrl(lastOrderRecord)}
                 className="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm tracking-wide shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transform active:scale-95 transition-all"
@@ -518,13 +505,6 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
                 <MessageSquare className="w-5 h-5 fill-white" />
                 <span>Track Your Order via WhatsApp</span>
               </a>
-
-              <button
-                onClick={() => setShowSuccessModal(false)}
-                className="w-full py-2 rounded-xl text-stone-500 hover:text-stone-800 font-bold text-xs"
-              >
-                Close Modal
-              </button>
             </div>
           </div>
         </div>
