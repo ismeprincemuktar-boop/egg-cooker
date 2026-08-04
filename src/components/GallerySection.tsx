@@ -1,55 +1,71 @@
 import React from 'react';
-import { Camera } from 'lucide-react';
+import { ArrowRight, ShoppingBag } from 'lucide-react';
 import { MediaPlaceholder } from './MediaPlaceholder';
 
-export const GallerySection: React.FC = () => {
+interface GallerySectionProps {
+  onOrderClick: () => void;
+}
+
+export const GallerySection: React.FC<GallerySectionProps> = ({ onOrderClick }) => {
   const galleryItems = [
     { id: 'IMAGE 5', desc: 'Sleek Stainless Steel Tray & Transparent Lid' },
     { id: 'IMAGE 6', desc: 'Precision Water Level Measuring Cup Included' },
     { id: 'IMAGE 7', desc: '6 Perfectly Boiled Eggs Ready to Serve' },
     { id: 'IMAGE 8', desc: 'Clean, Compact Design Fits Any Kitchen Counter' },
     { id: 'IMAGE 9', desc: 'Delicious Soft-Boiled Egg Yolk Consistency' },
-    { id: 'IMAGE 10', desc: 'Effortless Shell Peeling in One Smooth Slide' },
   ];
 
   return (
-    <section className="py-6 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-100 text-slate-900">
-      <div className="max-w-7xl mx-auto space-y-4">
-        <div className="text-center space-y-2 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold uppercase tracking-widest shadow-sm">
-            <Camera className="w-4 h-4 text-amber-600" />
-            <span>Product Photo Showcase</span>
-          </div>
-
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            High-Resolution{' '}
+    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-amber-50/30 via-white to-stone-50 border-b border-amber-200/50 text-slate-900">
+      <div className="max-w-5xl mx-auto text-center space-y-8">
+        {/* Section Headline */}
+        <div className="space-y-3">
+          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+            Built for everyday performance &{' '}
             <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
-              Image Gallery
+              Easy Peeling
             </span>
           </h2>
-
-          <p className="text-slate-600 text-sm sm:text-base">
-            Take a detailed look at the premium design, food-grade materials, and effortless results of our Automatic Electric Egg Cooker.
+          <p className="text-slate-700 text-base sm:text-lg max-w-xl mx-auto font-medium">
+            Explore every detail of your new favorite kitchen appliance.
           </p>
         </div>
 
-        {/* 6-Grid Responsive Gallery */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* 5 Images Responsive Grid: IMAGE 5 to IMAGE 9 */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
           {galleryItems.map((item) => (
-            <div key={item.id} className="space-y-2">
-              <MediaPlaceholder
-                id={item.id}
-                aspectRatio="aspect-[4/3]"
-                className="w-full object-cover shadow-md rounded-2xl border border-slate-200 hover:border-amber-400 transition-colors bg-white"
-                description={item.desc}
-              />
-              <p className="text-xs text-slate-600 font-medium px-1 text-center">
+            <div
+              key={item.id}
+              className="p-4 rounded-3xl bg-white border border-stone-200/80 shadow-md space-y-3 hover:shadow-lg transition-shadow"
+            >
+              <div className="rounded-2xl overflow-hidden aspect-[4/3] bg-slate-900">
+                <MediaPlaceholder
+                  id={item.id}
+                  aspectRatio="aspect-[4/3]"
+                  className="w-full h-full object-cover"
+                  description={item.desc}
+                />
+              </div>
+              <p className="text-xs font-bold text-slate-700 text-center px-1">
                 {item.desc}
               </p>
             </div>
           ))}
         </div>
+
+        {/* CTA Button */}
+        <div className="pt-4 max-w-sm mx-auto">
+          <button
+            onClick={onOrderClick}
+            className="w-full py-4 px-6 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-lg shadow-xl shadow-amber-500/25 transform active:scale-95 transition-all flex items-center justify-center gap-2 group"
+          >
+            <ShoppingBag className="w-5 h-5 fill-slate-950" />
+            <span>ORDER NOW — SAVE ₦14,000</span>
+            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          </button>
+        </div>
       </div>
     </section>
   );
 };
+

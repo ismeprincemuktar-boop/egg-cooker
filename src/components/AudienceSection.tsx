@@ -18,11 +18,6 @@ export const AudienceSection: React.FC = () => {
     <section className="py-6 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-100 text-slate-900">
       <div className="max-w-7xl mx-auto space-y-4">
         <div className="text-center space-y-2 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold uppercase tracking-widest shadow-sm">
-            <Users className="w-4 h-4 text-amber-600" />
-            <span>Target Audience</span>
-          </div>
-
           <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">
             Who Is This{' '}
             <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">

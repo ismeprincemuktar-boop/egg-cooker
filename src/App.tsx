@@ -102,7 +102,7 @@ export default function App() {
         {/* SECTION 1: FULL WIDTH HERO */}
         <HeroSection contact={contact} onOrderClick={scrollToOrderForm} />
 
-        <SectionDivider variant="gold-node" icon="sparkles" label="DEMONSTRATION" />
+        <SectionDivider variant="gold-node" icon="sparkles" />
 
         {/* SECTION 2: VIDEO */}
         <VideoSection />
@@ -110,19 +110,19 @@ export default function App() {
         <SectionDivider variant="glowing-bar" />
 
         {/* SECTION 3: THE DAILY STRUGGLE */}
-        <DailyStruggleSection />
+        <DailyStruggleSection onOrderClick={scrollToOrderForm} />
 
-        <SectionDivider variant="gold-node" icon="flame" label="THE SOLUTION" />
+        <SectionDivider variant="gold-node" icon="flame" />
 
         {/* SECTION 4: INTRODUCE THE SOLUTION */}
-        <SolutionSection />
+        <SolutionSection onOrderClick={scrollToOrderForm} />
 
         <SectionDivider variant="slant" />
 
         {/* SECTION 5: VIDEO DEMONSTRATION */}
-        <VideoDemoSection />
+        <VideoDemoSection onOrderClick={scrollToOrderForm} />
 
-        <SectionDivider variant="gold-node" icon="star" label="PREMIUM FEATURES" />
+        <SectionDivider variant="gold-node" icon="star" />
 
         {/* SECTION 6: FEATURES + BENEFITS */}
         <FeaturesSection />
@@ -130,9 +130,9 @@ export default function App() {
         <SectionDivider variant="minimal-dots" />
 
         {/* SECTION 7: IMAGE GALLERY */}
-        <GallerySection />
+        <GallerySection onOrderClick={scrollToOrderForm} />
 
-        <SectionDivider variant="gold-node" icon="shield" label="WHO IT IS FOR" />
+        <SectionDivider variant="gold-node" icon="shield" />
 
         {/* SECTION 8: WHO IS THIS FOR */}
         <AudienceSection />
@@ -142,7 +142,7 @@ export default function App() {
         {/* SECTION 9: WHY PEOPLE LOVE IT */}
         <WhyPeopleLoveItSection />
 
-        <SectionDivider variant="gold-node" icon="zap" label="SPECIAL PACKAGES" />
+        <SectionDivider variant="gold-node" icon="zap" />
 
         {/* SECTION 10 & 11: PRICING & PACKAGES */}
         <PricingSection
@@ -154,7 +154,7 @@ export default function App() {
         {/* SECTION 12: LIMITED STOCK */}
         <LimitedStockSection />
 
-        <SectionDivider variant="gold-node" icon="sparkles" label="FAQ & HELP" />
+        <SectionDivider variant="gold-node" icon="sparkles" />
 
         {/* SECTION 13: FAQ */}
         <FaqSection />
@@ -169,10 +169,10 @@ export default function App() {
           onOrderSuccess={handleOrderSuccess}
         />
 
-        <SectionDivider variant="gold-node" icon="shield" label="VERIFIED TRUST" />
+        <SectionDivider variant="gold-node" icon="shield" />
 
         {/* SECTION 15: TRUST SECTION */}
-        <TrustSection />
+        <TrustSection onOrderClick={scrollToOrderForm} />
 
         {/* SECTION 16: FINAL CTA */}
         <FinalCtaSection onOrderClick={scrollToOrderForm} />

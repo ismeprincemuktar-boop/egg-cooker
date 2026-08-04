@@ -1,61 +1,74 @@
 import React from 'react';
-import { Video } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { MediaPlaceholder } from './MediaPlaceholder';
 
-export const VideoDemoSection: React.FC = () => {
-  const videoSteps = [
-    { title: '1. Adding Water', desc: 'Precision water level measuring cup included.' },
-    { title: '2. Putting Eggs', desc: 'Fits 1 to 6 eggs neatly in the stainless tray.' },
-    { title: '3. Switching On', desc: 'Single one-touch click button operation.' },
-    { title: '4. Finished Eggs', desc: 'Automatic shut-off when steaming completes.' },
-    { title: '5. Easy Peeling', desc: 'Shell slides off effortless in one smooth peel!' },
+interface VideoDemoSectionProps {
+  onOrderClick: () => void;
+}
+
+export const VideoDemoSection: React.FC<VideoDemoSectionProps> = ({ onOrderClick }) => {
+  const steps = [
+    { num: '1', title: 'Pour Water', desc: 'Fill to desired boil line using included cup.' },
+    { num: '2', title: 'Place Eggs', desc: 'Arrange 1 to 6 eggs in the stainless tray.' },
+    { num: '3', title: 'Press Start', desc: 'Click switch & walk away. Powers off when done!' },
   ];
 
   return (
-    <section className="py-6 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-100 text-slate-900">
-      <div className="max-w-5xl mx-auto space-y-4">
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold uppercase tracking-widest shadow-sm">
-            <Video className="w-4 h-4 text-amber-600" />
-            <span>Step-By-Step Video Breakdown</span>
-          </div>
-
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            Watch How{' '}
+    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-stone-50 border-b border-amber-200/50 text-slate-900">
+      <div className="max-w-4xl mx-auto text-center space-y-8">
+        {/* Section Headline */}
+        <div className="space-y-3">
+          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+            See It In Action —{' '}
             <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
-              Simple It Is To Use
+              3 Simple Steps
             </span>
           </h2>
-
-          <p className="text-slate-600 text-sm sm:text-base max-w-xl mx-auto">
-            See the exact step-by-step process of preparing delicious, hot, easy-peel eggs in minutes.
+          <p className="text-slate-700 text-base sm:text-lg max-w-xl mx-auto font-medium">
+            Watch how effortlessly breakfast preps become when technology takes over.
           </p>
         </div>
 
         {/* Video Placeholder VIDEO 2 */}
-        <div className="rounded-3xl overflow-hidden shadow-xl border-2 border-amber-300 bg-white">
+        <div className="max-w-md mx-auto rounded-3xl overflow-hidden shadow-xl border-4 border-amber-300 bg-slate-900 aspect-[9/16] sm:aspect-square">
           <MediaPlaceholder
             id="VIDEO 2"
             type="video"
-            aspectRatio="aspect-video"
+            aspectRatio="aspect-square"
             className="w-full h-full"
-            description="Step-by-step guide showing water pouring, egg placement, single switch, auto shutoff & easy peel"
+            description="Step-by-step demonstration: Water, eggs, start button"
           />
         </div>
 
-        {/* Step Breakdown Cards under Video */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {videoSteps.map((s, idx) => (
-            <div key={idx} className="p-3.5 rounded-2xl bg-white border border-slate-200 text-center space-y-1 shadow-sm">
-              <span className="w-6 h-6 mx-auto rounded-full bg-amber-100 text-amber-900 font-bold text-xs flex items-center justify-center border border-amber-300">
-                {idx + 1}
-              </span>
-              <h4 className="text-xs font-bold text-slate-900">{s.title}</h4>
-              <p className="text-[11px] text-slate-600 leading-tight">{s.desc}</p>
+        {/* 3 Step Cards Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
+          {steps.map((s, idx) => (
+            <div
+              key={idx}
+              className="p-5 rounded-2xl bg-white border border-stone-200 shadow-sm text-center space-y-2 hover:shadow-md transition-shadow"
+            >
+              <div className="w-9 h-9 mx-auto rounded-full bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-xs">
+                {s.num}
+              </div>
+              <h3 className="text-base font-bold text-slate-900">{s.title}</h3>
+              <p className="text-xs text-slate-600 font-medium leading-relaxed">{s.desc}</p>
             </div>
           ))}
+        </div>
+
+        {/* CTA Button */}
+        <div className="pt-2 max-w-sm mx-auto">
+          <button
+            onClick={onOrderClick}
+            className="w-full py-4 px-6 rounded-full bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-lg shadow-xl transform active:scale-95 transition-all flex items-center justify-center gap-2"
+          >
+            <Sparkles className="w-5 h-5 text-amber-400" />
+            <span>GET MINE TODAY</span>
+            <ArrowRight className="w-5 h-5 text-amber-400" />
+          </button>
         </div>
       </div>
     </section>
   );
 };
+

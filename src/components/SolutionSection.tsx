@@ -1,106 +1,79 @@
 import React from 'react';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, CheckCircle2, Zap, ArrowRight, ShieldCheck, Flame } from 'lucide-react';
 import { MediaPlaceholder } from './MediaPlaceholder';
 
-export const SolutionSection: React.FC = () => {
-  const steps = [
-    {
-      num: '01',
-      title: 'Add Water',
-      desc: 'Use the included measuring cup to pour water based on desired firmness (soft, medium, or hard).',
-      icon: '💧'
-    },
-    {
-      num: '02',
-      title: 'Place Eggs',
-      desc: 'Arrange 1 to 6 eggs onto the durable food-grade stainless steel tray.',
-      icon: '🥚'
-    },
-    {
-      num: '03',
-      title: 'Press Button',
-      desc: 'Click the simple single power switch. High efficiency steam begins immediately.',
-      icon: '🔘'
-    },
-    {
-      num: '04',
-      title: 'Walk Away',
-      desc: 'Go dress your kids, iron clothes, or relax. Zero stove monitoring required!',
-      icon: '🚶‍♂️'
-    },
-    {
-      num: '05',
-      title: 'Automatic Shutoff',
-      desc: 'The smart sensor detects when steaming finishes and cuts off power automatically.',
-      icon: '⚡'
-    },
-    {
-      num: '06',
-      title: 'Perfect Eggs Every Time',
-      desc: 'Enjoy effortless, easy-to-peel, perfectly textured delicious eggs with zero hassle!',
-      icon: '🌟'
-    }
+interface SolutionSectionProps {
+  onOrderClick: () => void;
+}
+
+export const SolutionSection: React.FC<SolutionSectionProps> = ({ onOrderClick }) => {
+  const highlights = [
+    { title: 'One-Touch Operation', desc: 'No complex settings. Press one button & walk away.', icon: Sparkles },
+    { title: 'Cooks 6 Eggs at Once', desc: 'Preps breakfast for the whole family in 8 mins.', icon: CheckCircle2 },
+    { title: 'Automatic Shut-off', desc: 'Smart steam sensor turns off when eggs are ready.', icon: Zap },
+    { title: 'Runs on Generator & Solar', desc: 'Uses only 350W low power energy.', icon: Flame },
   ];
 
   return (
-    <section className="py-6 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-100 text-slate-900">
-      <div className="max-w-7xl mx-auto space-y-4">
-        {/* Section Header */}
-        <div className="text-center space-y-2 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold uppercase tracking-widest shadow-sm">
-            <Sparkles className="w-4 h-4 text-emerald-600" />
-            <span>Introducing The Ultimate Solution</span>
-          </div>
-
+    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-100 text-slate-900">
+      <div className="max-w-4xl mx-auto text-center space-y-8">
+        {/* Section Headline */}
+        <div className="space-y-3">
           <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-            The{' '}
+            Meet The{' '}
             <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
               Automatic Electric Egg Cooker
             </span>
           </h2>
-
-          <p className="text-slate-600 text-base sm:text-lg">
-            Say goodbye to burnt pots, wasted gas, and ruined mornings. This compact power device cooks up to 6 eggs to perfection on autopilot.
+          <p className="text-slate-700 text-base sm:text-lg max-w-xl mx-auto font-medium">
+            Steams up to 6 eggs to perfection on complete autopilot while you dress for work.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          {/* Large Solution Product Image IMAGE 4 */}
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl overflow-hidden border-2 border-emerald-400 shadow-xl bg-white">
-              <MediaPlaceholder
-                id="IMAGE 4"
-                aspectRatio="aspect-square"
-                className="w-full h-full object-cover"
-                description="The 6-Egg Automatic Electric Cooker unit ready for use"
-              />
-            </div>
-          </div>
+        {/* Large Image Showcase IMAGE 4 */}
+        <div className="max-w-md mx-auto rounded-3xl overflow-hidden border-2 border-amber-300 shadow-xl bg-slate-900 aspect-square">
+          <MediaPlaceholder
+            id="IMAGE 4"
+            aspectRatio="aspect-square"
+            className="w-full h-full object-cover"
+            description="The 6-Egg Automatic Electric Cooker unit ready for use"
+          />
+        </div>
 
-          {/* How It Works Steps Grid */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {steps.map((step) => (
+        {/* 4 Feature Benefit Chips */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto text-left">
+          {highlights.map((item, idx) => {
+            const Icon = item.icon;
+            return (
               <div
-                key={step.num}
-                className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-amber-400 transition-colors space-y-2 shadow-sm group"
+                key={idx}
+                className="p-5 rounded-2xl bg-amber-50/50 border border-amber-200/80 shadow-sm flex items-start gap-3.5 hover:shadow-md transition-shadow"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-2xl">{step.icon}</span>
-                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
-                    STEP {step.num}
-                  </span>
+                <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-300 flex items-center justify-center flex-shrink-0">
+                  <Icon className="w-5 h-5 text-amber-600" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 group-hover:text-amber-700 transition-colors">
-                  {step.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  {step.desc}
-                </p>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">{item.title}</h3>
+                  <p className="text-xs text-slate-600 font-medium leading-relaxed mt-0.5">{item.desc}</p>
+                </div>
               </div>
-            ))}
-          </div>
+            );
+          })}
+        </div>
+
+        {/* CTA Button */}
+        <div className="pt-2 max-w-sm mx-auto">
+          <button
+            onClick={onOrderClick}
+            className="w-full py-4 px-6 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-lg shadow-xl shadow-amber-500/25 transform active:scale-95 transition-all flex items-center justify-center gap-2 group"
+          >
+            <ShieldCheck className="w-5 h-5 fill-slate-950" />
+            <span>YES! I WANT THIS</span>
+            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          </button>
         </div>
       </div>
     </section>
   );
 };
+

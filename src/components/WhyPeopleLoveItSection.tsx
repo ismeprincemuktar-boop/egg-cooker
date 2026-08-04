@@ -7,11 +7,6 @@ export const WhyPeopleLoveItSection: React.FC = () => {
     <section className="py-6 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-100 text-slate-900">
       <div className="max-w-7xl mx-auto space-y-4">
         <div className="text-center space-y-2 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-800 text-xs font-bold uppercase tracking-widest shadow-sm">
-            <Heart className="w-4 h-4 fill-red-500 text-red-500" />
-            <span>Emotional Household Transformations</span>
-          </div>
-
           <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">
             Why People{' '}
             <span className="bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 bg-clip-text text-transparent">

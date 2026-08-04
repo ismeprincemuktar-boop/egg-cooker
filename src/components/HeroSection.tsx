@@ -1,104 +1,84 @@
 import React from 'react';
-import { ShoppingBag, Star, ShieldCheck, Truck, CheckCircle2, AlertTriangle, ArrowRight, Flame, Zap } from 'lucide-react';
-import { ContactSettings } from '../types';
+import { ShoppingBag, ArrowRight, ShieldCheck, Truck, Star, Sparkles } from 'lucide-react';
+import { MediaPlaceholder } from './MediaPlaceholder';
 
 interface HeroSectionProps {
-  contact: ContactSettings;
   onOrderClick: () => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOrderClick }) => {
   return (
-    <section className="relative overflow-hidden bg-white text-slate-900 pt-4 pb-8 px-4 sm:px-6 lg:px-8 border-b border-amber-100">
-      {/* Background Decor Grid */}
+    <section className="relative overflow-hidden bg-gradient-to-b from-amber-50/40 via-white to-stone-50 text-slate-900 pt-8 pb-12 px-4 sm:px-6 lg:px-8 border-b border-amber-100">
+      {/* Background Subtle Radial Decor */}
       <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#f59e0b_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
 
-      <div className="max-w-5xl mx-auto space-y-4 relative z-10">
-        {/* Trust Badge Bar */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold uppercase tracking-wider shadow-sm">
+      <div className="max-w-4xl mx-auto text-center space-y-6 relative z-10">
+        {/* Rating Badge */}
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100/80 border border-amber-300 text-amber-950 text-xs sm:text-sm font-bold shadow-xs">
           <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-          <span>Over 14,800+ Smart Nigerian Homes Saved Money & Time This Month</span>
+          <span>Rated 4.9/5 by 14,800+ Nigerian Homes</span>
         </div>
 
-        {/* H1 Headline */}
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.15] text-slate-900">
-          Every Nigerian Home Needs This{' '}
+        {/* 1. Large Bold Headline */}
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12] text-slate-900 max-w-3xl mx-auto">
+          Perfect Hard & Soft Boiled Eggs in 8 Minutes —{' '}
           <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
-            Automatic Electric Egg Cooker
+            Zero Stress, Zero Peeling Fuss
           </span>
         </h1>
 
-        {/* Subheading */}
-        <p className="text-lg sm:text-xl font-semibold leading-relaxed text-slate-700 max-w-4xl">
-          Whether you're rushing to work, preparing children for school, or simply tired of burnt eggs, this cooker makes mornings easier.
+        {/* 2. Short Emotional Subheadline */}
+        <p className="text-base sm:text-xl font-medium text-slate-700 max-w-2xl mx-auto leading-relaxed">
+          Stop watching boiling pots or burning gas. Just pour water, press start, and enjoy effortless morning breakfasts every single day.
         </p>
 
-        {/* Key Bullet Benefits Checklist */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm font-semibold text-stone-800 pt-1">
-          <div className="flex items-center gap-2.5 bg-white p-3 rounded-xl border border-stone-200 shadow-sm">
-            <CheckCircle2 className="w-5 h-5 text-amber-600 flex-shrink-0" />
-            <span>One-Touch Automatic Steam Shutoff</span>
-          </div>
-          <div className="flex items-center gap-2.5 bg-white p-3 rounded-xl border border-stone-200 shadow-sm">
-            <CheckCircle2 className="w-5 h-5 text-amber-600 flex-shrink-0" />
-            <span>Cooks up to 6 Eggs simultaneously</span>
-          </div>
-          <div className="flex items-center gap-2.5 bg-white p-3 rounded-xl border border-stone-200 shadow-sm">
-            <CheckCircle2 className="w-5 h-5 text-amber-600 flex-shrink-0" />
-            <span>Soft, Medium & Hard Boiled Water Cup Markings</span>
-          </div>
-          <div className="flex items-center gap-2.5 bg-white p-3 rounded-xl border border-stone-200 shadow-sm">
-            <CheckCircle2 className="w-5 h-5 text-amber-600 flex-shrink-0" />
-            <span>350W Eco Power (Runs on Generator / Solar Inverter)</span>
+        {/* 3. Large Video Placeholder: VIDEO 1 */}
+        <div className="pt-2 pb-4">
+          <div className="max-w-md mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-amber-300 bg-slate-900 aspect-[9/16] sm:aspect-square">
+            <MediaPlaceholder
+              id="VIDEO 1"
+              type="video"
+              aspectRatio="aspect-square"
+              className="w-full h-full"
+              description="See how fast & easy morning egg boiling is"
+            />
           </div>
         </div>
 
-        {/* Price & Primary Call To Action */}
-        <div className="p-5 sm:p-7 rounded-3xl bg-gradient-to-br from-amber-500/10 via-amber-100/40 to-orange-500/10 border-2 border-amber-400 shadow-xl space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-900">
-                Special Direct Promo Price Today
-              </p>
-              <div className="flex items-baseline gap-3 mt-0.5">
-                <span className="text-4xl sm:text-5xl font-black text-amber-700 font-mono">
-                  ₦25,000
-                </span>
-                <span className="text-xl sm:text-2xl text-stone-400 line-through font-mono">
-                  ₦30,000
-                </span>
-              </div>
-            </div>
+        {/* CTA Container */}
+        <div className="max-w-md mx-auto space-y-3 pt-2">
+          {/* 4. Primary CTA Button */}
+          <button
+            onClick={onOrderClick}
+            className="w-full py-4 sm:py-5 px-6 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-lg sm:text-xl shadow-xl shadow-amber-500/30 transform active:scale-95 transition-all flex items-center justify-center gap-3 group"
+          >
+            <ShoppingBag className="w-6 h-6 fill-slate-950 group-hover:rotate-12 transition-transform" />
+            <span>ORDER NOW — 50% OFF TODAY</span>
+            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          </button>
 
-            <span className="px-4 py-2 rounded-xl bg-red-100 text-red-700 border border-red-300 text-xs font-bold uppercase tracking-wider shadow-sm">
-              🔥 YOU SAVE ₦5,000 TODAY
+          {/* 5. Secondary CTA Button */}
+          <button
+            onClick={onOrderClick}
+            className="w-full py-3.5 px-6 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-base shadow-md transform active:scale-95 transition-all flex items-center justify-center gap-2"
+          >
+            <Sparkles className="w-5 h-5 text-amber-400" />
+            <span>Claim Today's Discount</span>
+          </button>
+
+          {/* Trust Highlights */}
+          <div className="flex items-center justify-center gap-4 text-xs font-semibold text-slate-600 pt-3">
+            <span className="flex items-center gap-1">
+              <Truck className="w-4 h-4 text-amber-600" /> Free Nationwide Delivery
             </span>
-          </div>
-
-          <div className="space-y-2.5">
-            <button
-              onClick={onOrderClick}
-              className="w-full py-4.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-400 hover:to-orange-400 text-stone-950 font-black text-lg sm:text-2xl shadow-xl shadow-amber-500/20 transform active:scale-98 transition-all flex items-center justify-center gap-3 group"
-            >
-              <ShoppingBag className="w-6 h-6 fill-stone-950 group-hover:rotate-12 transition-transform" />
-              <span>PLACE YOUR ORDER NOW - FREE DELIVERY</span>
-              <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
-            </button>
-
-            <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-stone-600 pt-1">
-              <span className="flex items-center gap-1.5">
-                <Truck className="w-4 h-4 text-amber-600" /> Free Express Nationwide Delivery
-              </span>
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" /> Pay Cash / Transfer On Delivery
-              </span>
-              <span className="flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4 text-amber-600" /> Only 17 Units Left at ₦25k
-              </span>
-            </div>
+            <span>•</span>
+            <span className="flex items-center gap-1">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" /> Pay Cash On Delivery
+            </span>
           </div>
         </div>
       </div>
     </section>
   );
 };
+

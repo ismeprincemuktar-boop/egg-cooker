@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { PRICING_PACKAGES, NIGERIAN_STATES } from '../data/landingData';
 import { OrderFormData, PricingPackage, ContactSettings, OrderRecord } from '../types';
-import { ShoppingBag, Lock, Truck, AlertCircle, X, CheckCircle2 } from 'lucide-react';
+import { ShoppingBag, Lock, Truck, AlertCircle, X, CheckCircle2, MessageSquare } from 'lucide-react';
 
 interface OrderFormSectionProps {
   contact: ContactSettings;
@@ -33,6 +33,50 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState<boolean>(false);
   const [lastOrderRecord, setLastOrderRecord] = useState<OrderRecord | null>(null);
+  const [redirectCountdown, setRedirectCountdown] = useState<number>(3);
+
+  const getWhatsAppUrl = (record: OrderRecord) => {
+    let phone = '07013668167'.replace(/[^0-9]/g, '');
+    if (phone.startsWith('0')) {
+      phone = '234' + phone.slice(1);
+    }
+
+    const text =
+      `Hello! I just placed an order on your website.\n\n` +
+      `📦 *ORDER DETAILS*\n` +
+      `• *Order Ref:* ${record.id}\n` +
+      `• *Name:* ${record.name}\n` +
+      `• *Phone:* ${record.phone}\n` +
+      `• *Delivery Address:* ${record.address}, ${record.city}, ${record.state}\n` +
+      `• *Package:* ${record.packageTitle}\n` +
+      `• *Total Payable:* ${record.totalAmount}\n\n` +
+      `Please confirm my order for immediate dispatch. Thank you!`;
+
+    return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  };
+
+  useEffect(() => {
+    let interval: any;
+    if (showSuccessModal && lastOrderRecord) {
+      setRedirectCountdown(3);
+      const url = getWhatsAppUrl(lastOrderRecord);
+
+      interval = setInterval(() => {
+        setRedirectCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(interval);
+            window.location.href = url;
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [showSuccessModal, lastOrderRecord]);
 
   // Sync package selection changes
   useEffect(() => {
@@ -159,24 +203,19 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
   };
 
   return (
-    <section id="order-form-section" className="py-6 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-100 text-slate-900 relative">
-      <div className="max-w-4xl mx-auto space-y-4">
+    <section id="order-form-section" className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-amber-50/40 border-b border-amber-200/50 text-slate-900 relative">
+      <div className="max-w-4xl mx-auto space-y-8">
         {/* Section Header */}
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold uppercase tracking-widest shadow-sm">
-            <Truck className="w-4 h-4 text-emerald-600" />
-            <span>PAYMENT ON DELIVERY NATIONWIDE</span>
-          </div>
-
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">
+        <div className="text-center space-y-3">
+          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
             Place Your Order Now —{' '}
             <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
               Pay On Delivery
             </span>
           </h2>
 
-          <p className="text-stone-700 text-sm sm:text-base max-w-xl mx-auto">
-            Fill in your delivery details below. You will only pay when your package arrives at your doorstep!
+          <p className="text-slate-700 text-base sm:text-lg max-w-xl mx-auto font-medium">
+            Fill in your delivery details below. You only pay when your package arrives!
           </p>
         </div>
 
@@ -402,7 +441,18 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
                 Your order has been received.
               </p>
               <p className="text-sm text-stone-600">
-                Our representative will contact you shortly via call / WhatsApp to confirm your delivery address.
+                We are redirecting you to WhatsApp to confirm your delivery details.
+              </p>
+            </div>
+
+            {/* Auto Redirect Alert Box */}
+            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-300 text-center space-y-1">
+              <p className="text-xs font-bold text-emerald-950 flex items-center justify-center gap-1.5">
+                <MessageSquare className="w-4 h-4 fill-emerald-600 text-emerald-600 animate-bounce" />
+                <span>Automatically redirecting to WhatsApp in <span className="font-mono text-emerald-900 font-black text-sm">{redirectCountdown}s</span>...</span>
+              </p>
+              <p className="text-[11px] text-emerald-700">
+                Sending order details to <strong>07013668167</strong> for instant confirmation.
               </p>
             </div>
 
@@ -430,12 +480,20 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-1 space-y-2">
+              <a
+                href={getWhatsAppUrl(lastOrderRecord)}
+                className="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm tracking-wide shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transform active:scale-95 transition-all"
+              >
+                <MessageSquare className="w-5 h-5 fill-white" />
+                <span>Track Your Order via WhatsApp</span>
+              </a>
+
               <button
                 onClick={() => setShowSuccessModal(false)}
-                className="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-sm tracking-wide shadow-md"
+                className="w-full py-2 rounded-xl text-stone-500 hover:text-stone-800 font-bold text-xs"
               >
-                GOT IT, THANK YOU!
+                Close Modal
               </button>
             </div>
           </div>

@@ -81,7 +81,7 @@ export const SectionDivider: React.FC<SectionDividerProps> = ({
       <div className="flex-1 h-px bg-gradient-to-r from-transparent via-amber-300 to-amber-400/80"></div>
       
       {/* Center Badge Node */}
-      <div className="mx-4 px-3 py-1 rounded-full bg-gradient-to-r from-amber-50 via-white to-orange-50 border border-amber-300/80 shadow-md flex items-center gap-2 text-xs font-black tracking-wider text-slate-800 uppercase">
+      <div className="mx-4 px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-50 via-white to-orange-50 border border-amber-300/80 shadow-md flex items-center justify-center gap-2 text-xs font-black tracking-wider text-slate-800 uppercase">
         {getIcon()}
         {label && <span>{label}</span>}
       </div>

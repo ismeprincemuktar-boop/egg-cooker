@@ -1,9 +1,9 @@
 import { PricingPackage, FaqItem, FeatureCard, Testimonial, ContactSettings } from '../types';
 
 export const DEFAULT_CONTACT_SETTINGS: ContactSettings = {
-  businessName: '[MY BUSINESS NAME]',
-  phone: '[MY PHONE NUMBER]',
-  whatsapp: '[MY WHATSAPP NUMBER]',
+  businessName: 'Automatic Egg Cooker Nigeria',
+  phone: '07013668167',
+  whatsapp: '2347013668167',
   googleSheetsWebhookUrl: 'https://script.google.com/macros/s/AKfycbxtFANd2yyGhOfXHXxh65A-DozAp70xedoWjsVPDuVlIIigaYSx9vOogxgQFidRmXdB/exec',
 };
 

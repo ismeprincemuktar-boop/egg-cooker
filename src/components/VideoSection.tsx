@@ -6,12 +6,6 @@ export const VideoSection: React.FC = () => {
   return (
     <section className="py-6 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-100 text-slate-900">
       <div className="max-w-4xl mx-auto text-center space-y-3">
-        {/* Category Pill */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold uppercase tracking-widest shadow-sm">
-          <Sparkles className="w-4 h-4 text-amber-600" />
-          <span>Real Demonstration Video</span>
-        </div>
-
         {/* Section Headline */}
         <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 leading-tight">
           "See Why Thousands Of Busy Families Are Switching To{' '}
