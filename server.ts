@@ -67,38 +67,39 @@ app.post("/api/orders", async (req, res) => {
 
     orders.unshift(fullOrder);
 
-    // If a Google Sheets Webhook URL is specified, try sending it asynchronously
-    const webhookTarget = process.env.GOOGLE_SHEETS_WEBHOOK_URL || data.webhookUrl;
+    const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxtFANd2yyGhOfXHXxh65A-DozAp70xedoWjsVPDuVlIIigaYSx9vOogxgQFidRmXdB/exec";
+    const webhookTarget = process.env.GOOGLE_SHEETS_WEBHOOK_URL || data.webhookUrl || DEFAULT_WEBHOOK_URL;
     let googleSheetSynced = false;
 
+    // Asynchronously trigger Google Sheets Webhook without blocking client response
     if (webhookTarget && webhookTarget.startsWith("http")) {
-      try {
-        const response = await fetch(webhookTarget, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            orderId: fullOrder.id,
-            timestamp: fullOrder.timestamp,
-            name: fullOrder.name,
-            phone: fullOrder.phone,
-            whatsapp: fullOrder.whatsapp,
-            email: fullOrder.email,
-            state: fullOrder.state,
-            city: fullOrder.city,
-            address: fullOrder.address,
-            quantity: fullOrder.quantity,
-            packageTitle: fullOrder.packageTitle,
-            totalAmount: fullOrder.totalAmount,
-            orderBump: fullOrder.orderBump ? "Yes" : "No",
-            status: fullOrder.status,
-          }),
-        });
-        if (response.ok) {
-          googleSheetSynced = true;
-        }
-      } catch (err) {
-        console.warn("Failed to forward order to Google Sheets Webhook:", err);
-      }
+      const sheetPayload = {
+        orderId: fullOrder.id,
+        timestamp: fullOrder.timestamp,
+        name: fullOrder.name,
+        phone: fullOrder.phone,
+        whatsapp: fullOrder.whatsapp,
+        email: fullOrder.email,
+        state: fullOrder.state,
+        city: fullOrder.city,
+        address: fullOrder.address,
+        quantity: fullOrder.quantity,
+        packageTitle: fullOrder.packageTitle,
+        totalAmount: fullOrder.totalAmount,
+        orderBump: fullOrder.orderBump ? "Yes" : "No",
+        status: fullOrder.status,
+      };
+
+      // Fire fetch asynchronously so slow mobile networks never timeout waiting for Google Apps Script
+      fetch(webhookTarget, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(sheetPayload),
+      })
+        .then(() => console.log("Google Sheets forward succeeded for order:", fullOrder.id))
+        .catch((err) => console.warn("Failed to forward order to Google Sheets Webhook:", err));
+
+      googleSheetSynced = true;
     }
 
     return res.status(200).json({

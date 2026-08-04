@@ -20,14 +20,14 @@ export const FaqSection: React.FC = () => {
     <section className="py-6 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-100 text-slate-900">
       <div className="max-w-4xl mx-auto space-y-4">
         <div className="text-center space-y-2">
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">
+          <h2 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight">
             Frequently Asked Questions{' '}
             <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
               (10+)
             </span>
           </h2>
 
-          <p className="text-slate-600 text-sm sm:text-base">
+          <p className="text-slate-700 text-lg sm:text-2xl font-semibold max-w-3xl mx-auto">
             Everything you need to know about delivery, warranty, power consumption, and operating your automatic egg cooker.
           </p>
         </div>

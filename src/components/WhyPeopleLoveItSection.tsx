@@ -7,14 +7,14 @@ export const WhyPeopleLoveItSection: React.FC = () => {
     <section className="py-6 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-100 text-slate-900">
       <div className="max-w-7xl mx-auto space-y-4">
         <div className="text-center space-y-2 max-w-2xl mx-auto">
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">
+          <h2 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight">
             Why People{' '}
             <span className="bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 bg-clip-text text-transparent">
               Absolutely Love It
             </span>
           </h2>
 
-          <p className="text-slate-600 text-sm sm:text-base">
+          <p className="text-slate-700 text-lg sm:text-2xl font-semibold max-w-3xl mx-auto">
             Here is what Nigerian parents, professionals, and home chefs say about their morning transformation.
           </p>
         </div>

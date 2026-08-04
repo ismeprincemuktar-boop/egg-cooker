@@ -33,13 +33,13 @@ export const TrustSection: React.FC<TrustSectionProps> = ({ onOrderClick }) => {
       <div className="max-w-4xl mx-auto text-center space-y-8">
         {/* Section Headline */}
         <div className="space-y-3">
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+          <h2 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-tight">
             Over 14,800+ Happy Families{' '}
             <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-amber-600 bg-clip-text text-transparent">
               Can't Be Wrong
             </span>
           </h2>
-          <p className="text-slate-700 text-base sm:text-lg max-w-xl mx-auto font-medium">
+          <p className="text-slate-700 text-lg sm:text-2xl max-w-2xl mx-auto font-semibold">
             Real customer video reviews & verified feedback from parents across Nigeria.
           </p>
         </div>

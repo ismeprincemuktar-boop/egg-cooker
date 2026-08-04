@@ -12,13 +12,13 @@ export const DailyStruggleSection: React.FC<DailyStruggleSectionProps> = ({ onOr
       <div className="max-w-4xl mx-auto text-center space-y-8">
         {/* Section Headline */}
         <div className="space-y-3">
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+          <h2 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-tight">
             Tired of Morning Kitchen Chaos &{' '}
             <span className="bg-gradient-to-r from-red-600 via-orange-600 to-amber-600 bg-clip-text text-transparent">
               Burnt Pots?
             </span>
           </h2>
-          <p className="text-slate-700 text-base sm:text-lg max-w-xl mx-auto font-medium">
+          <p className="text-slate-700 text-lg sm:text-2xl max-w-2xl mx-auto font-semibold">
             Boiling eggs on a gas stove shouldn't require watching water like a guard duty.
           </p>
         </div>

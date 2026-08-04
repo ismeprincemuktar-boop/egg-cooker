@@ -20,13 +20,13 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ onOrderClick }) 
       <div className="max-w-5xl mx-auto text-center space-y-8">
         {/* Section Headline */}
         <div className="space-y-3">
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+          <h2 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-tight">
             Built for everyday performance &{' '}
             <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
               Easy Peeling
             </span>
           </h2>
-          <p className="text-slate-700 text-base sm:text-lg max-w-xl mx-auto font-medium">
+          <p className="text-slate-700 text-lg sm:text-2xl max-w-2xl mx-auto font-semibold">
             Explore every detail of your new favorite kitchen appliance.
           </p>
         </div>

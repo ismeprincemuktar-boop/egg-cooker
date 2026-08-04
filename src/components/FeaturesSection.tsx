@@ -21,14 +21,14 @@ export const FeaturesSection: React.FC = () => {
       <div className="max-w-7xl mx-auto space-y-4">
         {/* Section Header */}
         <div className="text-center space-y-2 max-w-3xl mx-auto">
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+          <h2 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-tight">
             Designed To Make Your Life{' '}
             <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
               Effortless
             </span>
           </h2>
 
-          <p className="text-slate-600 text-base sm:text-lg">
+          <p className="text-slate-700 text-lg sm:text-2xl font-semibold max-w-3xl mx-auto">
             Every feature of our Automatic Electric Egg Cooker is engineered with your convenience, speed, and safety in mind.
           </p>
         </div>

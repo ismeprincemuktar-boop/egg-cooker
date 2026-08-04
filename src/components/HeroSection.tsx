@@ -20,7 +20,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOrderClick }) => {
         </div>
 
         {/* 1. Large Bold Headline */}
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12] text-slate-900 max-w-3xl mx-auto">
+        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.1] text-slate-900 max-w-4xl mx-auto">
           Perfect Hard & Soft Boiled Eggs in 8 Minutes —{' '}
           <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
             Zero Stress, Zero Peeling Fuss
@@ -28,7 +28,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOrderClick }) => {
         </h1>
 
         {/* 2. Short Emotional Subheadline */}
-        <p className="text-base sm:text-xl font-medium text-slate-700 max-w-2xl mx-auto leading-relaxed">
+        <p className="text-lg sm:text-2xl lg:text-3xl font-semibold text-slate-700 max-w-3xl mx-auto leading-relaxed">
           Stop watching boiling pots or burning gas. Just pour water, press start, and enjoy effortless morning breakfasts every single day.
         </p>
 

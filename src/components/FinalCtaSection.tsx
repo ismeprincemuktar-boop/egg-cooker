@@ -11,7 +11,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onOrderClick }
     <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-slate-950 via-slate-900 to-amber-950 text-white relative overflow-hidden text-center">
       <div className="max-w-4xl mx-auto space-y-8 relative z-10">
         {/* Required Headline */}
-        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight max-w-3xl mx-auto text-white">
+        <h2 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-tight max-w-4xl mx-auto text-white">
           "You've Waited Long Enough.{' '}
           <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-amber-200 bg-clip-text text-transparent">
             Make Your Mornings Stress-Free Today."

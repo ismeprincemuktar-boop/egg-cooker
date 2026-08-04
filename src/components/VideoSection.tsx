@@ -7,14 +7,14 @@ export const VideoSection: React.FC = () => {
     <section className="py-6 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-100 text-slate-900">
       <div className="max-w-4xl mx-auto text-center space-y-3">
         {/* Section Headline */}
-        <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 leading-tight">
+        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-tight">
           "See Why Thousands Of Busy Families Are Switching To{' '}
           <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
             Automatic Egg Cookers
           </span>."
         </h2>
 
-        <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
+        <p className="text-slate-700 text-lg sm:text-2xl max-w-3xl mx-auto font-semibold">
           Watch how this single 8-minute steam cooker completely removes morning breakfast stress for parents, professionals, and students across Nigeria.
         </p>
 

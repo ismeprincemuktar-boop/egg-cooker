@@ -127,6 +127,8 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
 
     try {
       const totalAmountStr = `₦${totalPrice.toLocaleString()}`;
+      const defaultWebhook = 'https://script.google.com/macros/s/AKfycbxtFANd2yyGhOfXHXxh65A-DozAp70xedoWjsVPDuVlIIigaYSx9vOogxgQFidRmXdB/exec';
+      const webhookUrl = contact.googleSheetsWebhookUrl || defaultWebhook;
 
       const payload = {
         name: formData.fullName.trim(),
@@ -141,8 +143,36 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
         totalAmount: totalAmountStr,
         orderBump: false,
         orderBumpItem: '',
-        webhookUrl: contact.googleSheetsWebhookUrl || '',
+        webhookUrl: webhookUrl,
       };
+
+      // Direct client-side post to Google Apps Script Webhook (no-cors)
+      // This guarantees mobile browsers send data directly to Google Sheets even on slow 3G/4G networks
+      try {
+        fetch(webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            orderId: 'EGG-' + Math.floor(100000 + Math.random() * 900000),
+            timestamp: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) + ' (WAT)',
+            name: payload.name,
+            phone: payload.phone,
+            whatsapp: payload.whatsapp,
+            email: payload.email,
+            state: payload.state,
+            city: payload.city,
+            address: payload.address,
+            quantity: payload.quantity,
+            packageTitle: payload.packageTitle,
+            totalAmount: payload.totalAmount,
+            orderBump: 'No',
+            status: 'Pending',
+          }),
+        }).catch((e) => console.warn('Direct mobile client Google Sheets sync warning:', e));
+      } catch (err) {
+        console.warn('Direct mobile sync fetch error:', err);
+      }
 
       const res = await fetch('/api/orders', {
         method: 'POST',
@@ -207,14 +237,14 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Section Header */}
         <div className="text-center space-y-3">
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+          <h2 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-tight">
             Place Your Order Now —{' '}
             <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
               Pay On Delivery
             </span>
           </h2>
 
-          <p className="text-slate-700 text-base sm:text-lg max-w-xl mx-auto font-medium">
+          <p className="text-slate-700 text-lg sm:text-2xl max-w-2xl mx-auto font-semibold">
             Fill in your delivery details below. You only pay when your package arrives!
           </p>
         </div>

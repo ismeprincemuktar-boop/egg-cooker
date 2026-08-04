@@ -29,10 +29,10 @@ export const LimitedStockSection: React.FC = () => {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
           {/* Left info */}
           <div className="space-y-2 text-center sm:text-left">
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900">
+            <h3 className="text-2xl sm:text-4xl font-black text-slate-900">
               Only 17 Units Left From Today's Warehouse Batch
             </h3>
-            <p className="text-xs sm:text-sm text-slate-600">
+            <p className="text-base sm:text-lg text-slate-700 font-semibold">
               Due to viral demand, stock is depleting rapidly. Secure yours now before batch sells out!
             </p>
           </div>
