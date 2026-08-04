@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { PRICING_PACKAGES, NIGERIAN_STATES } from '../data/landingData';
 import { OrderFormData, PricingPackage, ContactSettings, OrderRecord } from '../types';
 import { ShoppingBag, Lock, Truck, AlertCircle, X, CheckCircle2, MessageSquare } from 'lucide-react';
@@ -16,6 +16,8 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
   onSelectPackage,
   onOrderSuccess,
 }) => {
+  const isSubmittingRef = useRef<boolean>(false);
+
   const [formData, setFormData] = useState<OrderFormData>({
     fullName: '',
     phone: '',
@@ -110,26 +112,39 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading) return;
+
+    // 1. Prevent duplicate submission immediately using ref and loading state
+    if (isSubmittingRef.current || loading) {
+      return;
+    }
+
+    // Lock submission flag synchronously before any state batching or async calls
+    isSubmittingRef.current = true;
     setErrorMessage(null);
 
+    // 2. Validate required fields
     if (!formData.fullName.trim()) {
       setErrorMessage('Please enter your Full Name.');
+      isSubmittingRef.current = false;
       return;
     }
     if (!formData.phone.trim() || formData.phone.trim().length < 9) {
       setErrorMessage('Please enter a valid Phone Number.');
+      isSubmittingRef.current = false;
       return;
     }
     if (!formData.deliveryAddress.trim()) {
       setErrorMessage('Please enter your complete Delivery Address.');
+      isSubmittingRef.current = false;
       return;
     }
     if (!formData.city.trim()) {
       setErrorMessage('Please enter your City or Town.');
+      isSubmittingRef.current = false;
       return;
     }
 
+    // 3. Set loading UI state
     setLoading(true);
 
     // Track Form Submission button click with Meta Pixel
@@ -156,7 +171,16 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
       const defaultWebhook = 'https://script.google.com/macros/s/AKfycbxtFANd2yyGhOfXHXxh65A-DozAp70xedoWjsVPDuVlIIigaYSx9vOogxgQFidRmXdB/exec';
       const webhookUrl = contact.googleSheetsWebhookUrl || defaultWebhook;
 
+      const orderId = 'EGG-' + Math.floor(100000 + Math.random() * 900000);
+      const timestamp = new Date().toLocaleString('en-GB', {
+        timeZone: 'Africa/Lagos',
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }) + ' (WAT)';
+
       const payload = {
+        id: orderId,
+        timestamp: timestamp,
         name: formData.fullName.trim(),
         phone: formData.phone.trim(),
         whatsapp: formData.whatsapp.trim() || formData.phone.trim(),
@@ -172,6 +196,7 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
         webhookUrl: webhookUrl,
       };
 
+      // 4. Send EXACTLY ONE POST request to backend API (which forwards ONCE to Google Sheets)
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -185,7 +210,7 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
         onOrderSuccess(result.order);
         setShowSuccessModal(true);
 
-        // Reset form input
+        // Reset form input fields
         setFormData({
           fullName: '',
           phone: '',
@@ -199,33 +224,13 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
           includeOrderBump: false,
         });
       } else {
-        setErrorMessage(result.message || 'Failed to place order. Please try again or contact us via WhatsApp.');
+        setErrorMessage(result.message || 'Failed to place order. Please try again.');
       }
     } catch (err) {
       console.error('Order submission error:', err);
-      // Fallback local order creation if offline
-      const fallbackId = 'EGG-' + Math.floor(100000 + Math.random() * 900000);
-      const fallbackRecord: OrderRecord = {
-        id: fallbackId,
-        timestamp: new Date().toLocaleString(),
-        name: formData.fullName,
-        phone: formData.phone,
-        whatsapp: formData.whatsapp || formData.phone,
-        email: formData.email,
-        address: formData.deliveryAddress,
-        state: formData.state,
-        city: formData.city,
-        quantity: formData.quantity,
-        packageTitle: selectedPackage.title,
-        totalAmount: `₦${totalPrice.toLocaleString()}`,
-        orderBump: false,
-        orderBumpItem: '',
-        status: 'Pending',
-      };
-      setLastOrderRecord(fallbackRecord);
-      onOrderSuccess(fallbackRecord);
-      setShowSuccessModal(true);
+      setErrorMessage('Network connection error. Please try again.');
     } finally {
+      isSubmittingRef.current = false;
       setLoading(false);
     }
   };

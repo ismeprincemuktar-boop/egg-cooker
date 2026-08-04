@@ -27,6 +27,8 @@ app.use(express.json());
 // In-memory order store (persists during server lifetime)
 const orders: Required<OrderPayload>[] = [];
 
+const processedOrderIds = new Set<string>();
+
 // API Endpoint to process and record orders
 app.post("/api/orders", async (req, res) => {
   try {
@@ -39,12 +41,29 @@ app.post("/api/orders", async (req, res) => {
       });
     }
 
-    const orderId = "EGG-" + Math.floor(100000 + Math.random() * 900000);
-    const timestamp = new Date().toLocaleString("en-GB", {
+    const orderId = data.id || ("EGG-" + Math.floor(100000 + Math.random() * 900000));
+
+    // Deduplicate against duplicate server requests
+    if (processedOrderIds.has(orderId)) {
+      console.warn("Duplicate order submission suppressed for orderId:", orderId);
+      const existing = orders.find(o => o.id === orderId);
+      return res.status(200).json({
+        success: true,
+        message: "Order already recorded.",
+        orderId: orderId,
+        timestamp: existing?.timestamp || new Date().toLocaleString(),
+        order: existing || data,
+        googleSheetSynced: true,
+      });
+    }
+
+    processedOrderIds.add(orderId);
+
+    const timestamp = data.timestamp || (new Date().toLocaleString("en-GB", {
       timeZone: "Africa/Lagos",
       dateStyle: "medium",
       timeStyle: "short",
-    }) + " (WAT)";
+    }) + " (WAT)");
 
     const fullOrder: Required<OrderPayload> = {
       id: orderId,
@@ -71,7 +90,7 @@ app.post("/api/orders", async (req, res) => {
     const webhookTarget = process.env.GOOGLE_SHEETS_WEBHOOK_URL || data.webhookUrl || DEFAULT_WEBHOOK_URL;
     let googleSheetSynced = false;
 
-    // Asynchronously trigger Google Sheets Webhook without blocking client response
+    // Send EXACTLY ONE POST request to Google Sheets Webhook asynchronously
     if (webhookTarget && webhookTarget.startsWith("http")) {
       const sheetPayload = {
         orderId: fullOrder.id,
@@ -90,14 +109,13 @@ app.post("/api/orders", async (req, res) => {
         status: fullOrder.status,
       };
 
-      // Fire fetch asynchronously so slow mobile networks never timeout waiting for Google Apps Script
       fetch(webhookTarget, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(sheetPayload),
       })
-        .then(() => console.log("Google Sheets forward succeeded for order:", fullOrder.id))
-        .catch((err) => console.warn("Failed to forward order to Google Sheets Webhook:", err));
+        .then(() => console.log("Google Sheets single POST forward succeeded for order:", fullOrder.id))
+        .catch((err) => console.warn("Google Sheets POST forward error:", err));
 
       googleSheetSynced = true;
     }
@@ -145,7 +163,7 @@ app.get("/api/apps-script-code", (_req, res) => {
  * 9. Paste the Web App URL in your landing page form / settings.
  */
 
-function doPost(e) {
+function handleRequest(e) {
   try {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
     
@@ -170,10 +188,38 @@ function doPost(e) {
       sheet.getRange(1, 1, 1, 14).setFontWeight("bold").setBackground("#FFF3E0");
     }
     
-    var data = JSON.parse(e.postData.contents);
+    var data = {};
+    if (e && e.postData && e.postData.contents) {
+      try {
+        data = JSON.parse(e.postData.contents);
+      } catch (err) {
+        data = e.parameter || {};
+      }
+    } else if (e && e.parameter) {
+      data = e.parameter;
+    }
+    
+    if (!data.name && !data.phone && !data.orderId) {
+      return ContentService.createTextOutput(JSON.stringify({ "result": "ignored_empty" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var targetOrderId = String(data.orderId || "");
+    if (targetOrderId) {
+      var lastRow = sheet.getLastRow();
+      if (lastRow > 1) {
+        var existingIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+        for (var i = 0; i < existingIds.length; i++) {
+          if (String(existingIds[i][0]) === targetOrderId) {
+            return ContentService.createTextOutput(JSON.stringify({ "result": "already_exists" }))
+              .setMimeType(ContentService.MimeType.JSON);
+          }
+        }
+      }
+    }
     
     sheet.appendRow([
-      data.orderId || ("EGG-" + Math.floor(100000 + Math.random() * 900000)),
+      targetOrderId || ("EGG-" + Math.floor(100000 + Math.random() * 900000)),
       data.timestamp || new Date().toLocaleString(),
       data.name || "",
       "'" + (data.phone || ""),
@@ -197,8 +243,12 @@ function doPost(e) {
   }
 }
 
+function doPost(e) {
+  return handleRequest(e);
+}
+
 function doGet(e) {
-  return ContentService.createTextOutput("Egg Cooker Order Receiver Webhook is Active!");
+  return handleRequest(e);
 }
 `;
   res.setHeader("Content-Type", "text/plain");
