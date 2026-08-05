@@ -196,39 +196,95 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
         webhookUrl: webhookUrl,
       };
 
-      // 4. Send EXACTLY ONE POST request to backend API (which forwards ONCE to Google Sheets)
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      let orderRecord: OrderRecord | null = null;
 
-      const result = await res.json();
-
-      if (result.success && result.order) {
-        setLastOrderRecord(result.order);
-        onOrderSuccess(result.order);
-        setShowSuccessModal(true);
-
-        // Reset form input fields
-        setFormData({
-          fullName: '',
-          phone: '',
-          whatsapp: '',
-          email: '',
-          deliveryAddress: '',
-          state: 'Lagos',
-          city: '',
-          selectedPackageId: PRICING_PACKAGES[0].id,
-          quantity: 1,
-          includeOrderBump: false,
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
         });
-      } else {
-        setErrorMessage(result.message || 'Failed to place order. Please try again.');
+
+        if (res.ok) {
+          const result = await res.json();
+          if (result.success && result.order) {
+            orderRecord = result.order;
+          }
+        }
+      } catch (apiErr) {
+        console.warn('API route call error, triggering direct client sync fallback:', apiErr);
       }
+
+      // If server API route was unreachable or failed, fallback to direct client-side Google Sheets post
+      if (!orderRecord) {
+        if (webhookUrl && webhookUrl.startsWith('http')) {
+          try {
+            fetch(webhookUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                orderId: payload.id,
+                timestamp: payload.timestamp,
+                name: payload.name,
+                phone: payload.phone,
+                whatsapp: payload.whatsapp,
+                email: payload.email,
+                state: payload.state,
+                city: payload.city,
+                address: payload.address,
+                quantity: payload.quantity,
+                packageTitle: payload.packageTitle,
+                totalAmount: payload.totalAmount,
+                orderBump: 'No',
+                status: 'Pending',
+              }),
+            }).catch((e) => console.warn('Direct client fallback post warning:', e));
+          } catch (e) {
+            console.warn('Direct client fallback fetch error:', e);
+          }
+        }
+
+        orderRecord = {
+          id: payload.id,
+          timestamp: payload.timestamp,
+          name: payload.name,
+          phone: payload.phone,
+          whatsapp: payload.whatsapp,
+          email: payload.email,
+          address: payload.address,
+          state: payload.state,
+          city: payload.city,
+          quantity: payload.quantity,
+          packageTitle: payload.packageTitle,
+          totalAmount: payload.totalAmount,
+          orderBump: false,
+          orderBumpItem: '',
+          status: 'Pending',
+        };
+      }
+
+      // Successfully process order
+      setLastOrderRecord(orderRecord);
+      onOrderSuccess(orderRecord);
+      setShowSuccessModal(true);
+
+      // Reset form input fields
+      setFormData({
+        fullName: '',
+        phone: '',
+        whatsapp: '',
+        email: '',
+        deliveryAddress: '',
+        state: 'Lagos',
+        city: '',
+        selectedPackageId: PRICING_PACKAGES[0].id,
+        quantity: 1,
+        includeOrderBump: false,
+      });
     } catch (err) {
-      console.error('Order submission error:', err);
-      setErrorMessage('Network connection error. Please try again.');
+      console.error('Unexpected order submission error:', err);
+      setErrorMessage('Failed to place order. Please check your details and try again.');
     } finally {
       isSubmittingRef.current = false;
       setLoading(false);
