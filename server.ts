@@ -109,7 +109,28 @@ app.post("/api/orders", async (req, res) => {
         status: fullOrder.status,
       };
 
-      fetch(webhookTarget, {
+      const queryParams = new URLSearchParams({
+        orderId: fullOrder.id,
+        timestamp: fullOrder.timestamp,
+        name: fullOrder.name,
+        phone: fullOrder.phone,
+        whatsapp: fullOrder.whatsapp,
+        email: fullOrder.email,
+        state: fullOrder.state,
+        city: fullOrder.city,
+        address: fullOrder.address,
+        quantity: String(fullOrder.quantity),
+        packageTitle: fullOrder.packageTitle,
+        totalAmount: String(fullOrder.totalAmount),
+        orderBump: fullOrder.orderBump ? "Yes" : "No",
+        status: fullOrder.status,
+      }).toString();
+
+      const targetUrlWithParams = webhookTarget.includes("?")
+        ? `${webhookTarget}&${queryParams}`
+        : `${webhookTarget}?${queryParams}`;
+
+      fetch(targetUrlWithParams, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(sheetPayload),

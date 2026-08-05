@@ -219,7 +219,28 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
       if (!orderRecord) {
         if (webhookUrl && webhookUrl.startsWith('http')) {
           try {
-            fetch(webhookUrl, {
+            const queryParams = new URLSearchParams({
+              orderId: payload.id,
+              timestamp: payload.timestamp,
+              name: payload.name,
+              phone: payload.phone,
+              whatsapp: payload.whatsapp,
+              email: payload.email,
+              state: payload.state,
+              city: payload.city,
+              address: payload.address,
+              quantity: String(payload.quantity),
+              packageTitle: payload.packageTitle,
+              totalAmount: payload.totalAmount,
+              orderBump: 'No',
+              status: 'Pending',
+            }).toString();
+
+            const fallbackUrl = webhookUrl.includes('?')
+              ? `${webhookUrl}&${queryParams}`
+              : `${webhookUrl}?${queryParams}`;
+
+            fetch(fallbackUrl, {
               method: 'POST',
               mode: 'no-cors',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
