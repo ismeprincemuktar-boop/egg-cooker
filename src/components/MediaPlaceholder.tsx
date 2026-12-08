@@ -1,13 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Video, Upload, Link as LinkIcon, Check } from 'lucide-react';
 
-import img11Countertop from '../assets/images/egg_cooker_countertop_showcase_1796584543924.jpg';
-import img12SoftBoiled from '../assets/images/soft_boiled_egg_halves_1796584543720.jpg';
-import img13EasyPeel from '../assets/images/easy_peel_egg_result_1796584544402.jpg';
-import img14FamilyBreakfast from '../assets/images/kitchen_breakfast_prep_family_1796584545483.jpg';
-import img15BoxSet from '../assets/images/egg_cooker_box_accessories_1796584544638.jpg';
-import img16FitnessMeal from '../assets/images/fitness_protein_meal_prep_1796584546506.jpg';
-
 interface MediaPlaceholderProps {
   id: string; // e.g. "IMAGE 1", "IMAGE 2", "VIDEO 1", etc.
   type?: 'image' | 'video';
@@ -29,50 +22,52 @@ export const MediaPlaceholder: React.FC<MediaPlaceholderProps> = ({
   const [inputUrl, setInputUrl] = useState<string>('');
   const [showInputModal, setShowInputModal] = useState<boolean>(false);
   const [imgError, setImgError] = useState<boolean>(false);
+  const [imgLoaded, setImgLoaded] = useState<boolean>(false);
+  const [retryCount, setRetryCount] = useState<number>(0);
 
-  // Direct image & video URLs mapped cleanly
+  // Optimized local WebP assets served directly from /assets/media/ for instant rendering
   const defaultMedia: Record<string, string> = {
-    'IMAGE 1': 'https://i.ibb.co/jP8K7kkb/ac6d8d20cffec53146f95da68b7838ca.webp',
-    'IMAGE 2': 'https://thumbs.dreamstime.com/b/dirty-saucepan-stove-dirty-saucepan-stove-how-to-clean-old-things-dirt-grind-scum-ugly-comfortable-works-103984808.jpg',
-    'IMAGE 3': 'https://s.yimg.com/lo/mysterio/api/4bbb0e62d50843df56451bf6b4ba774a2a27348bb76479c99d6fd234fdcddbee/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Ftoms_guide_826%2F33275635cda6b41d09f1e251ad8c18e6.jpg',
-    'IMAGE 4': 'https://i.redd.it/z46sjqfux8mg1.png',
-    'IMAGE 5': 'https://i.ibb.co/ymkrt2nG/99b43ae0b8d28bfae58b21f394657f14.webp',
-    'IMAGE 6': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1YY1_29GgfTY1KIn9yObmKrLFWcbAudiFYIO20iePlw&s',
-    'IMAGE 7': 'https://i.ibb.co/xS7vcBcB/3c6f8d56f84b902171015bc2bdd6ffc7.webp',
-    'IMAGE 8': 'https://i.ibb.co/6cvTzDXT/41937a0d3d75c8bcd2b73914c37c4a99.webp',
-    'IMAGE 9': 'https://i.ibb.co/XxpXP6J1/91247a5f7a47fef2c9a90cf9ce2efd03.webp',
-    'IMAGE 10': 'https://i.ibb.co/vN60yrL/4798890825352d14964c7a6bff3da2fe.webp',
-    'IMAGE 11': img11Countertop,
-    'IMAGE 12': img12SoftBoiled,
-    'IMAGE 13': img13EasyPeel,
-    'IMAGE 14': img14FamilyBreakfast,
-    'IMAGE 15': img15BoxSet,
-    'IMAGE 16': img16FitnessMeal,
-    'HERO PHOTO 1': 'https://i.postimg.cc/yxQCZC8z/Screenshot-2026-12-06-21-04-32-02-a04944f99a062af0791c9039e89fa6b9.jpg',
-    'HERO PHOTO 2': 'https://i.postimg.cc/FzwBjr3g/1796585238501.png',
-    'HERO PHOTO 3': 'https://i.postimg.cc/yY4qgjjR/3c6f8d56f84b902171015bc2bdd6ffc7.webp',
-    'GALLERY_ONETOUCH': 'https://i.postimg.cc/mgKpJ25J/1796586620751.png',
-    'GALLERY_PRESS_BUTTON': 'https://i.postimg.cc/VkJHKbDV/1688-image-share-da9a8cf1c9913ead53f713ea7dd74566.jpg',
-    'GALLERY_PLACE_EGGS': 'https://i.postimg.cc/rwDYftQ3/1688-image-share-f9a2874f211c906a954a5f01650a8bf0.jpg',
-    'GALLERY_BASE_RESERVOIR': 'https://i.postimg.cc/CxR6cfcy/1796586379472.png',
-    'GALLERY_CLOSEUP': 'https://i.postimg.cc/y8DrLSvw/1796586427065.png',
-    'GALLERY_SPECS': 'https://i.postimg.cc/pLm1snsH/1796586453534.jpg',
-    'GALLERY_STEAMING_LID': 'https://i.postimg.cc/J0T1mkwJ/99b43ae0b8d28bfae58b21f394657f14.webp',
-    'MW_STUDIO_ANGLE': 'https://i.postimg.cc/hvPqvtcc/Screenshot-2026-12-06-21-04-39-60-a04944f99a062af0791c9039e89fa6b9.jpg',
-    'MW_LID_TRAY': 'https://i.postimg.cc/2ycNZNSY/1796587321353.jpg',
-    'MW_COUNTER_TOAST': 'https://i.postimg.cc/SQDh5C7v/1796587241073.png',
-    'MW_COOK_6_EGGS': 'https://i.postimg.cc/FzWXLXH7/1796587305934.jpg',
-    'MW_DISASSEMBLED': 'https://i.postimg.cc/vTqwVwZ9/1796587252434.png',
-    'MW_MEASURING_CUP': 'https://i.postimg.cc/kG1PbPgx/1796587248545.png',
-    'MW_RETAIL_COUNTER': 'https://i.postimg.cc/tR2jfWNG/1796587236016.png',
-    'MW_ONE_BUTTON': 'https://i.postimg.cc/tJSGxG4q/1796587308600.jpg',
-    'MW_FRONT_PLUG': 'https://i.postimg.cc/Y0qw0CM9/1796587338219.png',
-    'MW_FLATLAY_KIT': 'https://i.postimg.cc/8cPVczNQ/Screenshot-2026-12-06-21-05-13-66-a04944f99a062af0791c9039e89fa6b9.jpg',
-    'MW_STEAMING_COUNTER': 'https://i.postimg.cc/QC4ZTZdq/1796587244763.png',
-    'MW_BOX_DIAGRAM': 'https://i.postimg.cc/cC9GnGLn/1796587255524.png',
-    'MW_SPECS_CARD': 'https://i.postimg.cc/QC4ZTZdC/1796587315642.jpg',
-    'MW_RETAIL_STUDIO': 'https://i.postimg.cc/WzbPz1T1/Screenshot-2026-12-06-21-05-02-22-a04944f99a062af0791c9039e89fa6b9.jpg',
-    'MW_FEATURE_COLLAGE': 'https://i.postimg.cc/VsD8TnW1/1796587213489.png',
+    'IMAGE 1': '/assets/media/hero_photo_1.webp',
+    'IMAGE 2': '/assets/media/image_2.webp',
+    'IMAGE 3': '/assets/media/image_3.webp',
+    'IMAGE 4': '/assets/media/image_4.webp',
+    'IMAGE 5': '/assets/media/gallery_steaming_lid.webp',
+    'IMAGE 6': '/assets/media/gallery_specs.webp',
+    'IMAGE 7': '/assets/media/hero_photo_3.webp',
+    'IMAGE 8': '/assets/media/mw_disassembled.webp',
+    'IMAGE 9': '/assets/media/mw_studio_angle.webp',
+    'IMAGE 10': '/assets/media/mw_retail_studio.webp',
+    'IMAGE 11': '/assets/media/image_11.webp',
+    'IMAGE 12': '/assets/media/image_12.webp',
+    'IMAGE 13': '/assets/media/image_13.webp',
+    'IMAGE 14': '/assets/media/image_14.webp',
+    'IMAGE 15': '/assets/media/image_15.webp',
+    'IMAGE 16': '/assets/media/image_16.webp',
+    'HERO PHOTO 1': '/assets/media/hero_photo_1.webp',
+    'HERO PHOTO 2': '/assets/media/hero_photo_2.webp',
+    'HERO PHOTO 3': '/assets/media/hero_photo_3.webp',
+    'GALLERY_ONETOUCH': '/assets/media/gallery_onetouch.webp',
+    'GALLERY_PRESS_BUTTON': '/assets/media/gallery_press_button.webp',
+    'GALLERY_PLACE_EGGS': '/assets/media/gallery_place_eggs.webp',
+    'GALLERY_BASE_RESERVOIR': '/assets/media/gallery_base_reservoir.webp',
+    'GALLERY_CLOSEUP': '/assets/media/gallery_closeup.webp',
+    'GALLERY_SPECS': '/assets/media/gallery_specs.webp',
+    'GALLERY_STEAMING_LID': '/assets/media/gallery_steaming_lid.webp',
+    'MW_STUDIO_ANGLE': '/assets/media/mw_studio_angle.webp',
+    'MW_LID_TRAY': '/assets/media/mw_lid_tray.webp',
+    'MW_COUNTER_TOAST': '/assets/media/mw_counter_toast.webp',
+    'MW_COOK_6_EGGS': '/assets/media/mw_cook_6_eggs.webp',
+    'MW_DISASSEMBLED': '/assets/media/mw_disassembled.webp',
+    'MW_MEASURING_CUP': '/assets/media/mw_measuring_cup.webp',
+    'MW_RETAIL_COUNTER': '/assets/media/mw_retail_counter.webp',
+    'MW_ONE_BUTTON': '/assets/media/mw_one_button.webp',
+    'MW_FRONT_PLUG': '/assets/media/mw_front_plug.webp',
+    'MW_FLATLAY_KIT': '/assets/media/mw_flatlay_kit.webp',
+    'MW_STEAMING_COUNTER': '/assets/media/mw_steaming_counter.webp',
+    'MW_BOX_DIAGRAM': '/assets/media/mw_box_diagram.webp',
+    'MW_SPECS_CARD': '/assets/media/mw_specs_card.webp',
+    'MW_RETAIL_STUDIO': '/assets/media/mw_retail_studio.webp',
+    'MW_FEATURE_COLLAGE': '/assets/media/mw_feature_collage.webp',
 
     'VIDEO 1': 'https://youtube.com/shorts/is5Qq1mdnFo?feature=share',
     'VIDEO 2': 'https://youtube.com/shorts/n5lkZghz6Vo?feature=share',
@@ -81,27 +76,23 @@ export const MediaPlaceholder: React.FC<MediaPlaceholderProps> = ({
     'VIDEO 5': 'https://youtube.com/shorts/g3torKPCh3k?feature=share',
   };
 
-  const IBGBB_MAP: Record<string, string> = {
-    'https://ibb.co/d4YccFDh': 'https://i.ibb.co/HT8226qJ/7f9380f0c48e762d88fb868b210e2e92-1.webp',
-    'https://ibb.co/Z6gbLxMt': 'https://i.ibb.co/Lzgsk1Zb/86d1b0959f41eda1268f386490f8d18d.webp',
-    'https://ibb.co/dspRFZ01': 'https://i.ibb.co/ymkrt2nG/99b43ae0b8d28bfae58b21f394657f14.webp',
-    'https://ibb.co/DDRX6v6v': 'https://i.ibb.co/xS7vcBcB/3c6f8d56f84b902171015bc2bdd6ffc7.webp',
-    'https://ibb.co/8nzfqPYf': 'https://i.ibb.co/6cvTzDXT/41937a0d3d75c8bcd2b73914c37c4a99.webp',
-    'https://ibb.co/s9Qj4c3n': 'https://i.ibb.co/XxpXP6J1/91247a5f7a47fef2c9a90cf9ce2efd03.webp',
-    'https://ibb.co/ZQpq4wc': 'https://i.ibb.co/vN60yrL/4798890825352d14964c7a6bff3da2fe.webp',
-    'https://ibb.co/zTmcKVVQ': 'https://i.ibb.co/jP8K7kkb/ac6d8d20cffec53146f95da68b7838ca.webp',
-  };
-
   const handleApplyUrl = () => {
     if (inputUrl.trim()) {
       setImgError(false);
+      setImgLoaded(false);
+      setRetryCount(0);
       setCustomUrl(inputUrl.trim());
       setShowInputModal(false);
     }
   };
 
-  const rawUrl = customUrl || defaultMedia[id] || null;
-  const activeMediaUrl = rawUrl && IBGBB_MAP[rawUrl] ? IBGBB_MAP[rawUrl] : rawUrl;
+  const activeMediaUrl = customUrl || defaultMedia[id] || null;
+  const imgSrc =
+    activeMediaUrl && retryCount > 0 && !activeMediaUrl.startsWith('data:')
+      ? `${activeMediaUrl}${activeMediaUrl.includes('?') ? '&' : '?'}r=${retryCount}`
+      : activeMediaUrl;
+
+  const isHero = id.startsWith('HERO');
 
   const getTikTokId = (url: string) => {
     const match = url.match(/video\/(\d+)/) || url.match(/embed\/v2\/(\d+)/);
@@ -145,13 +136,33 @@ export const MediaPlaceholder: React.FC<MediaPlaceholderProps> = ({
             className="w-full h-full object-cover"
           />
         ) : (
-          <img
-            src={activeMediaUrl}
-            alt={description || id}
-            referrerPolicy="no-referrer"
-            onError={() => setImgError(true)}
-            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-          />
+          <>
+            {!imgLoaded && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-slate-800/80 animate-pulse"
+              />
+            )}
+            <img
+              src={imgSrc || activeMediaUrl}
+              alt={description || id}
+              loading="eager"
+              decoding="async"
+              fetchPriority={isHero ? 'high' : 'auto'}
+              referrerPolicy={customUrl ? 'no-referrer' : undefined}
+              onLoad={() => setImgLoaded(true)}
+              onError={() => {
+                if (retryCount < 2) {
+                  setTimeout(() => setRetryCount((prev) => prev + 1), 350);
+                } else {
+                  setImgError(true);
+                }
+              }}
+              className={`w-full h-full object-cover group-hover:scale-[1.03] transition-[transform,opacity] duration-300 ${
+                imgLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          </>
         )
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center select-none bg-gradient-to-br from-[#021d3a] via-[#062b52] to-slate-900 text-white">
