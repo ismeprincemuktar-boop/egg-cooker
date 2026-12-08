@@ -1,6 +1,41 @@
 import React, { useState } from 'react';
 import { Image, Video, Upload, Link as LinkIcon, Check } from 'lucide-react';
 
+import heroPhoto1 from '../assets/media/hero_photo_1.webp';
+import heroPhoto2 from '../assets/media/hero_photo_2.webp';
+import heroPhoto3 from '../assets/media/hero_photo_3.webp';
+import image2 from '../assets/media/image_2.webp';
+import image3 from '../assets/media/image_3.webp';
+import image4 from '../assets/media/image_4.webp';
+import image11 from '../assets/media/image_11.webp';
+import image12 from '../assets/media/image_12.webp';
+import image13 from '../assets/media/image_13.webp';
+import image14 from '../assets/media/image_14.webp';
+import image15 from '../assets/media/image_15.webp';
+import image16 from '../assets/media/image_16.webp';
+import galleryOnetouch from '../assets/media/gallery_onetouch.webp';
+import galleryPressButton from '../assets/media/gallery_press_button.webp';
+import galleryPlaceEggs from '../assets/media/gallery_place_eggs.webp';
+import galleryBaseReservoir from '../assets/media/gallery_base_reservoir.webp';
+import galleryCloseup from '../assets/media/gallery_closeup.webp';
+import gallerySpecs from '../assets/media/gallery_specs.webp';
+import gallerySteamingLid from '../assets/media/gallery_steaming_lid.webp';
+import mwStudioAngle from '../assets/media/mw_studio_angle.webp';
+import mwLidTray from '../assets/media/mw_lid_tray.webp';
+import mwCounterToast from '../assets/media/mw_counter_toast.webp';
+import mwCook6Eggs from '../assets/media/mw_cook_6_eggs.webp';
+import mwDisassembled from '../assets/media/mw_disassembled.webp';
+import mwMeasuringCup from '../assets/media/mw_measuring_cup.webp';
+import mwRetailCounter from '../assets/media/mw_retail_counter.webp';
+import mwOneButton from '../assets/media/mw_one_button.webp';
+import mwFrontPlug from '../assets/media/mw_front_plug.webp';
+import mwFlatlayKit from '../assets/media/mw_flatlay_kit.webp';
+import mwSteamingCounter from '../assets/media/mw_steaming_counter.webp';
+import mwBoxDiagram from '../assets/media/mw_box_diagram.webp';
+import mwSpecsCard from '../assets/media/mw_specs_card.webp';
+import mwRetailStudio from '../assets/media/mw_retail_studio.webp';
+import mwFeatureCollage from '../assets/media/mw_feature_collage.webp';
+
 interface MediaPlaceholderProps {
   id: string; // e.g. "IMAGE 1", "IMAGE 2", "VIDEO 1", etc.
   type?: 'image' | 'video';
@@ -22,52 +57,51 @@ export const MediaPlaceholder: React.FC<MediaPlaceholderProps> = ({
   const [inputUrl, setInputUrl] = useState<string>('');
   const [showInputModal, setShowInputModal] = useState<boolean>(false);
   const [imgError, setImgError] = useState<boolean>(false);
-  const [imgLoaded, setImgLoaded] = useState<boolean>(false);
   const [retryCount, setRetryCount] = useState<number>(0);
 
-  // Optimized local WebP assets served directly from /assets/media/ for instant rendering
+  // Bundled local WebP assets so every image compiles into Vite dist/assets with zero external dependencies
   const defaultMedia: Record<string, string> = {
-    'IMAGE 1': '/assets/media/hero_photo_1.webp',
-    'IMAGE 2': '/assets/media/image_2.webp',
-    'IMAGE 3': '/assets/media/image_3.webp',
-    'IMAGE 4': '/assets/media/image_4.webp',
-    'IMAGE 5': '/assets/media/gallery_steaming_lid.webp',
-    'IMAGE 6': '/assets/media/gallery_specs.webp',
-    'IMAGE 7': '/assets/media/hero_photo_3.webp',
-    'IMAGE 8': '/assets/media/mw_disassembled.webp',
-    'IMAGE 9': '/assets/media/mw_studio_angle.webp',
-    'IMAGE 10': '/assets/media/mw_retail_studio.webp',
-    'IMAGE 11': '/assets/media/image_11.webp',
-    'IMAGE 12': '/assets/media/image_12.webp',
-    'IMAGE 13': '/assets/media/image_13.webp',
-    'IMAGE 14': '/assets/media/image_14.webp',
-    'IMAGE 15': '/assets/media/image_15.webp',
-    'IMAGE 16': '/assets/media/image_16.webp',
-    'HERO PHOTO 1': '/assets/media/hero_photo_1.webp',
-    'HERO PHOTO 2': '/assets/media/hero_photo_2.webp',
-    'HERO PHOTO 3': '/assets/media/hero_photo_3.webp',
-    'GALLERY_ONETOUCH': '/assets/media/gallery_onetouch.webp',
-    'GALLERY_PRESS_BUTTON': '/assets/media/gallery_press_button.webp',
-    'GALLERY_PLACE_EGGS': '/assets/media/gallery_place_eggs.webp',
-    'GALLERY_BASE_RESERVOIR': '/assets/media/gallery_base_reservoir.webp',
-    'GALLERY_CLOSEUP': '/assets/media/gallery_closeup.webp',
-    'GALLERY_SPECS': '/assets/media/gallery_specs.webp',
-    'GALLERY_STEAMING_LID': '/assets/media/gallery_steaming_lid.webp',
-    'MW_STUDIO_ANGLE': '/assets/media/mw_studio_angle.webp',
-    'MW_LID_TRAY': '/assets/media/mw_lid_tray.webp',
-    'MW_COUNTER_TOAST': '/assets/media/mw_counter_toast.webp',
-    'MW_COOK_6_EGGS': '/assets/media/mw_cook_6_eggs.webp',
-    'MW_DISASSEMBLED': '/assets/media/mw_disassembled.webp',
-    'MW_MEASURING_CUP': '/assets/media/mw_measuring_cup.webp',
-    'MW_RETAIL_COUNTER': '/assets/media/mw_retail_counter.webp',
-    'MW_ONE_BUTTON': '/assets/media/mw_one_button.webp',
-    'MW_FRONT_PLUG': '/assets/media/mw_front_plug.webp',
-    'MW_FLATLAY_KIT': '/assets/media/mw_flatlay_kit.webp',
-    'MW_STEAMING_COUNTER': '/assets/media/mw_steaming_counter.webp',
-    'MW_BOX_DIAGRAM': '/assets/media/mw_box_diagram.webp',
-    'MW_SPECS_CARD': '/assets/media/mw_specs_card.webp',
-    'MW_RETAIL_STUDIO': '/assets/media/mw_retail_studio.webp',
-    'MW_FEATURE_COLLAGE': '/assets/media/mw_feature_collage.webp',
+    'IMAGE 1': heroPhoto1,
+    'IMAGE 2': image2,
+    'IMAGE 3': image3,
+    'IMAGE 4': image4,
+    'IMAGE 5': gallerySteamingLid,
+    'IMAGE 6': gallerySpecs,
+    'IMAGE 7': heroPhoto3,
+    'IMAGE 8': mwDisassembled,
+    'IMAGE 9': mwStudioAngle,
+    'IMAGE 10': mwRetailStudio,
+    'IMAGE 11': image11,
+    'IMAGE 12': image12,
+    'IMAGE 13': image13,
+    'IMAGE 14': image14,
+    'IMAGE 15': image15,
+    'IMAGE 16': image16,
+    'HERO PHOTO 1': heroPhoto1,
+    'HERO PHOTO 2': heroPhoto2,
+    'HERO PHOTO 3': heroPhoto3,
+    'GALLERY_ONETOUCH': galleryOnetouch,
+    'GALLERY_PRESS_BUTTON': galleryPressButton,
+    'GALLERY_PLACE_EGGS': galleryPlaceEggs,
+    'GALLERY_BASE_RESERVOIR': galleryBaseReservoir,
+    'GALLERY_CLOSEUP': galleryCloseup,
+    'GALLERY_SPECS': gallerySpecs,
+    'GALLERY_STEAMING_LID': gallerySteamingLid,
+    'MW_STUDIO_ANGLE': mwStudioAngle,
+    'MW_LID_TRAY': mwLidTray,
+    'MW_COUNTER_TOAST': mwCounterToast,
+    'MW_COOK_6_EGGS': mwCook6Eggs,
+    'MW_DISASSEMBLED': mwDisassembled,
+    'MW_MEASURING_CUP': mwMeasuringCup,
+    'MW_RETAIL_COUNTER': mwRetailCounter,
+    'MW_ONE_BUTTON': mwOneButton,
+    'MW_FRONT_PLUG': mwFrontPlug,
+    'MW_FLATLAY_KIT': mwFlatlayKit,
+    'MW_STEAMING_COUNTER': mwSteamingCounter,
+    'MW_BOX_DIAGRAM': mwBoxDiagram,
+    'MW_SPECS_CARD': mwSpecsCard,
+    'MW_RETAIL_STUDIO': mwRetailStudio,
+    'MW_FEATURE_COLLAGE': mwFeatureCollage,
 
     'VIDEO 1': 'https://youtube.com/shorts/is5Qq1mdnFo?feature=share',
     'VIDEO 2': 'https://youtube.com/shorts/n5lkZghz6Vo?feature=share',
@@ -79,7 +113,6 @@ export const MediaPlaceholder: React.FC<MediaPlaceholderProps> = ({
   const handleApplyUrl = () => {
     if (inputUrl.trim()) {
       setImgError(false);
-      setImgLoaded(false);
       setRetryCount(0);
       setCustomUrl(inputUrl.trim());
       setShowInputModal(false);
@@ -136,33 +169,22 @@ export const MediaPlaceholder: React.FC<MediaPlaceholderProps> = ({
             className="w-full h-full object-cover"
           />
         ) : (
-          <>
-            {!imgLoaded && (
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-slate-800/80 animate-pulse"
-              />
-            )}
-            <img
-              src={imgSrc || activeMediaUrl}
-              alt={description || id}
-              loading="eager"
-              decoding="async"
-              fetchPriority={isHero ? 'high' : 'auto'}
-              referrerPolicy={customUrl ? 'no-referrer' : undefined}
-              onLoad={() => setImgLoaded(true)}
-              onError={() => {
-                if (retryCount < 2) {
-                  setTimeout(() => setRetryCount((prev) => prev + 1), 350);
-                } else {
-                  setImgError(true);
-                }
-              }}
-              className={`w-full h-full object-cover group-hover:scale-[1.03] transition-[transform,opacity] duration-300 ${
-                imgLoaded ? 'opacity-100' : 'opacity-0'
-              }`}
-            />
-          </>
+          <img
+            src={imgSrc || activeMediaUrl}
+            alt={description || id}
+            loading="eager"
+            decoding="async"
+            fetchPriority={isHero ? 'high' : 'auto'}
+            referrerPolicy={customUrl ? 'no-referrer' : undefined}
+            onError={() => {
+              if (retryCount < 2) {
+                setTimeout(() => setRetryCount((prev) => prev + 1), 250);
+              } else {
+                setImgError(true);
+              }
+            }}
+            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+          />
         )
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center select-none bg-gradient-to-br from-[#021d3a] via-[#062b52] to-slate-900 text-white">

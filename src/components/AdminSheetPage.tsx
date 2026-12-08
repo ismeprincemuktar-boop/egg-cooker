@@ -27,11 +27,14 @@ import {
   ShieldAlert,
   Inbox,
   Check,
+  ExternalLink,
+  Copy,
 } from 'lucide-react';
 import {
   auth,
   db,
   googleProvider,
+  FIREBASE_PROJECT_ID,
   BOOTSTRAPPED_ADMIN_EMAIL,
   ORDER_STATUS_OPTIONS,
   OrderStatus,
@@ -73,6 +76,8 @@ export const AdminSheetPage: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [isAuthorizedAdmin, setIsAuthorizedAdmin] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [unauthorizedDomain, setUnauthorizedDomain] = useState<string | null>(null);
+  const [copiedDomain, setCopiedDomain] = useState(false);
 
   const [firestoreOrders, setFirestoreOrders] = useState<LiveOrder[]>([]);
   const [serverOrders, setServerOrders] = useState<LiveOrder[]>([]);
@@ -286,10 +291,40 @@ export const AdminSheetPage: React.FC = () => {
 
   const handleSignIn = async () => {
     setAuthError(null);
+    setUnauthorizedDomain(null);
     try {
       await signInWithPopup(auth, googleProvider);
-    } catch (error) {
-      setAuthError(error instanceof Error ? error.message : 'Google Sign-In failed.');
+    } catch (error: unknown) {
+      const errCode =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: string }).code || '')
+          : '';
+      const errMsg = error instanceof Error ? error.message : 'Google Sign-In failed.';
+
+      if (errCode === 'auth/unauthorized-domain' || errMsg.includes('auth/unauthorized-domain')) {
+        const currentHost = window.location.hostname;
+        setUnauthorizedDomain(currentHost);
+        setAuthError(
+          `This domain (${currentHost}) is not yet added to Firebase Authorized Domains.`
+        );
+      } else if (errCode === 'auth/popup-blocked') {
+        setAuthError('Google Sign-In popup was blocked by your browser. Please allow popups and try again.');
+      } else if (errCode === 'auth/popup-closed-by-user') {
+        setAuthError('Sign-in popup was closed before completing login. Tap Sign In with Google to try again.');
+      } else {
+        setAuthError(errMsg);
+      }
+    }
+  };
+
+  const handleCopyDomain = async () => {
+    if (!unauthorizedDomain) return;
+    try {
+      await navigator.clipboard.writeText(unauthorizedDomain);
+      setCopiedDomain(true);
+      setTimeout(() => setCopiedDomain(false), 2000);
+    } catch {
+      // Fallback ignored if clipboard blocked
     }
   };
 
@@ -495,9 +530,56 @@ export const AdminSheetPage: React.FC = () => {
             </div>
 
             {authError && (
-              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium text-left flex items-start gap-2">
-                <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{authError}</span>
+              <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 font-medium text-left space-y-3">
+                <div className="flex items-start gap-2">
+                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+                  <span>{authError}</span>
+                </div>
+
+                {unauthorizedDomain && (
+                  <div className="pt-2 border-t border-red-200/80 space-y-2.5 text-slate-700">
+                    <p className="font-semibold text-red-900">
+                      To fix this in 10 seconds:
+                    </p>
+                    <ol className="list-decimal list-inside space-y-1 text-[11px] leading-relaxed">
+                      <li>Open Firebase Authentication Settings below.</li>
+                      <li>
+                        Go to <span className="font-semibold">Authorized domains</span> → click <span className="font-semibold">Add domain</span>.
+                      </li>
+                      <li>
+                        Paste <code className="px-1.5 py-0.5 bg-white border border-red-200 rounded font-mono text-red-900">{unauthorizedDomain}</code> and save.
+                      </li>
+                    </ol>
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleCopyDomain}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-red-200 hover:bg-red-100/50 text-red-900 font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        {copiedDomain ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copy {unauthorizedDomain}</span>
+                          </>
+                        )}
+                      </button>
+                      <a
+                        href={`https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/authentication/settings`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 rounded-lg bg-[#021d3a] text-[#f8e71c] hover:bg-[#062b52] font-semibold inline-flex items-center gap-1.5"
+                      >
+                        <span>Open Firebase Settings</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
