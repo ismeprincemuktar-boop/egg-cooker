@@ -1,0 +1,164 @@
+{
+  "entities": {
+    "Order": {
+      "title": "Customer Order",
+      "description": "A Pay-on-Delivery customer order submitted from the Automatic Electric Egg Cooker landing page.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique order reference ID (e.g., EGG-958806).",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Formatted WAT display timestamp string.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "description": "Customer full name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "Customer primary phone number.",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "Customer WhatsApp phone number.",
+          "minLength": 0,
+          "maxLength": 30
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional customer email address.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "address": {
+          "type": "string",
+          "description": "Customer full street delivery address.",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "state": {
+          "type": "string",
+          "description": "Nigerian delivery state.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "city": {
+          "type": "string",
+          "description": "Delivery city, town, or area.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Number of egg cooker units ordered."
+        },
+        "packageTitle": {
+          "type": "string",
+          "description": "Selected package title.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "totalAmount": {
+          "type": "string",
+          "description": "Formatted Naira total string.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "numericTotal": {
+          "type": "number",
+          "description": "Numeric order total in NGN."
+        },
+        "orderBump": {
+          "type": "boolean",
+          "description": "Whether an order bump was included."
+        },
+        "orderBumpItem": {
+          "type": "string",
+          "description": "Optional order bump item label.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Dispatched", "Delivered", "Cancelled"],
+          "description": "Current fulfillment status of the order."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the order was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the order was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "timestamp",
+        "name",
+        "phone",
+        "whatsapp",
+        "email",
+        "address",
+        "state",
+        "city",
+        "quantity",
+        "packageTitle",
+        "totalAmount",
+        "numericTotal",
+        "orderBump",
+        "orderBumpItem",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "Admin User",
+      "description": "Authorized store administrator allowed to view and manage orders.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders collection written on checkout and monitored in real time on /sheet."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin users directory for /sheet access control."
+    }
+  }
+}

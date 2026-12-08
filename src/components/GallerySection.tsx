@@ -1,6 +1,6 @@
 import React from 'react';
-import { ArrowRight, ShoppingBag } from 'lucide-react';
 import { MediaPlaceholder } from './MediaPlaceholder';
+import { OrderCtaButton } from './OrderCtaButton';
 
 interface GallerySectionProps {
   onOrderClick: () => void;
@@ -8,64 +8,62 @@ interface GallerySectionProps {
 
 export const GallerySection: React.FC<GallerySectionProps> = ({ onOrderClick }) => {
   const galleryItems = [
-    { id: 'IMAGE 5', desc: 'Sleek Stainless Steel Tray & Transparent Lid' },
-    { id: 'IMAGE 6', desc: 'Precision Water Level Measuring Cup Included' },
-    { id: 'IMAGE 7', desc: '6 Perfectly Boiled Eggs Ready to Serve' },
-    { id: 'IMAGE 8', desc: 'Clean, Compact Design Fits Any Kitchen Counter' },
-    { id: 'IMAGE 9', desc: 'Delicious Soft-Boiled Egg Yolk Consistency' },
+    { id: 'MW_STUDIO_ANGLE', desc: 'Sleek Brushed Stainless Steel Design' },
+    { id: 'GALLERY_PRESS_BUTTON', desc: 'Illuminated Auto Shut-Off Power Switch' },
+    { id: 'GALLERY_CLOSEUP', desc: 'Compact 6-Egg Tray & Chrome Controls' },
+    { id: 'MW_COUNTER_TOAST', desc: 'Ready For Busy Family Breakfast Prep' },
+    { id: 'MW_MEASURING_CUP', desc: 'Includes Precision Water Measuring Cup' },
+    { id: 'MW_DISASSEMBLED', desc: '3 Detachable Parts — Rinse Clean Fast' },
+    { id: 'MW_FLATLAY_KIT', desc: 'Complete 4-Piece Countertop Cooking Kit' },
+    { id: 'MW_FRONT_PLUG', desc: 'Plug-And-Play 2-Pin Power Cord Included' },
+    { id: 'GALLERY_STEAMING_LID', desc: 'Active Steam Cooking Through Clear Lid' },
+    { id: 'GALLERY_SPECS', desc: 'Smart Heating Control & Overheat Protection' },
+    { id: 'MW_SPECS_CARD', desc: 'One-Button Control · 1-Year Warranty' },
   ];
 
   return (
-    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-amber-50/30 via-white to-stone-50 border-b border-amber-200/50 text-slate-900">
+    <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#021d3a] text-white">
       <div className="max-w-5xl mx-auto text-center space-y-8">
-        {/* Section Headline */}
         <div className="space-y-3">
-          <h2 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-tight">
-            Built for everyday performance &{' '}
-            <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
-              Easy Peeling
-            </span>
+          <h2 className="text-3xl sm:text-5xl font-black uppercase text-[#f8e71c] tracking-tight leading-tight">
+            CLOSER LOOK & REAL KITCHEN RESULTS
           </h2>
-          <p className="text-slate-700 text-lg sm:text-2xl max-w-2xl mx-auto font-semibold">
-            Explore every detail of your new favorite kitchen appliance.
+          <p className="text-lg sm:text-2xl text-white/90 font-medium max-w-2xl mx-auto">
+            Built with food-grade stainless steel for effortless daily mornings.
           </p>
         </div>
 
-        {/* 5 Images Responsive Grid: IMAGE 5 to IMAGE 9 */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
+        {/* 11 Unique Image Boxes Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {galleryItems.map((item) => (
             <div
               key={item.id}
-              className="p-4 rounded-3xl bg-white border border-stone-200/80 shadow-md space-y-3 hover:shadow-lg transition-shadow"
+              className="rounded-2xl overflow-hidden border-4 border-white bg-white shadow-2xl flex flex-col"
             >
-              <div className="rounded-2xl overflow-hidden aspect-[4/3] bg-slate-900">
+              <div className="aspect-[4/3] w-full">
                 <MediaPlaceholder
                   id={item.id}
                   aspectRatio="aspect-[4/3]"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full rounded-none"
                   description={item.desc}
                 />
               </div>
-              <p className="text-xs font-bold text-slate-700 text-center px-1">
+              <div className="px-4 py-3 bg-white text-[#021d3a] font-extrabold text-sm text-center">
                 {item.desc}
-              </p>
+              </div>
             </div>
           ))}
         </div>
 
-        {/* CTA Button */}
-        <div className="pt-4 max-w-sm mx-auto">
-          <button
+        <div className="pt-4">
+          <OrderCtaButton
             onClick={onOrderClick}
-            className="w-full py-4 px-6 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-lg shadow-xl shadow-amber-500/25 transform active:scale-95 transition-all flex items-center justify-center gap-2 group"
-          >
-            <ShoppingBag className="w-5 h-5 fill-slate-950" />
-            <span>ORDER NOW — SAVE ₦14,000</span>
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-          </button>
+            label="Order Now!"
+            sublabel="Save ₦10,000 – ₦40,000 Today"
+            variant="yellow"
+          />
         </div>
       </div>
     </section>
   );
 };
-

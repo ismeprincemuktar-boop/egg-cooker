@@ -1,6 +1,6 @@
 import React from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
 import { MediaPlaceholder } from './MediaPlaceholder';
+import { OrderCtaButton } from './OrderCtaButton';
 
 interface VideoDemoSectionProps {
   onOrderClick: () => void;
@@ -8,67 +8,84 @@ interface VideoDemoSectionProps {
 
 export const VideoDemoSection: React.FC<VideoDemoSectionProps> = ({ onOrderClick }) => {
   const steps = [
-    { num: '1', title: 'Pour Water', desc: 'Fill to desired boil line using included cup.' },
-    { num: '2', title: 'Place Eggs', desc: 'Arrange 1 to 6 eggs in the stainless tray.' },
-    { num: '3', title: 'Press Start', desc: 'Click switch & walk away. Powers off when done!' },
+    {
+      num: '1',
+      imageId: 'GALLERY_BASE_RESERVOIR',
+      title: 'Pour Water',
+      desc: 'Add water to the non-stick stainless heating base using the included cup.',
+    },
+    {
+      num: '2',
+      imageId: 'GALLERY_PLACE_EGGS',
+      title: 'Place 1–6 Eggs',
+      desc: 'Arrange up to 6 eggs neatly on the fitted steam tray.',
+    },
+    {
+      num: '3',
+      imageId: 'MW_ONE_BUTTON',
+      title: 'Press & Walk Away',
+      desc: 'Cover with the clear lid, click start, and let auto shut-off finish.',
+    },
   ];
 
   return (
-    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-stone-50 border-b border-amber-200/50 text-slate-900">
-      <div className="max-w-4xl mx-auto text-center space-y-8">
-        {/* Section Headline */}
+    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-white text-slate-900">
+      <div className="max-w-5xl mx-auto text-center space-y-8">
         <div className="space-y-3">
-          <h2 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-tight">
-            See It In Action —{' '}
-            <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
-              3 Simple Steps
-            </span>
+          <h2 className="text-3xl sm:text-5xl font-black uppercase text-[#021d3a] tracking-tight leading-tight">
+            SEE IT IN ACTION — 3 SIMPLE STEPS
           </h2>
-          <p className="text-slate-700 text-lg sm:text-2xl max-w-2xl mx-auto font-semibold">
-            Watch how effortlessly breakfast preps become when technology takes over.
+          <p className="text-lg sm:text-2xl text-slate-600 font-medium max-w-2xl mx-auto">
+            Effortless breakfast prep anyone in the house can use.
           </p>
         </div>
 
-        {/* Video Placeholder VIDEO 2 */}
-        <div className="max-w-md mx-auto rounded-3xl overflow-hidden shadow-xl border-4 border-amber-300 bg-slate-900 aspect-[9/16] sm:aspect-square">
+        {/* VIDEO 2 Box */}
+        <div className="max-w-md mx-auto rounded-2xl overflow-hidden shadow-2xl border-4 border-[#021d3a] bg-[#021d3a] aspect-[9/16] sm:aspect-square">
           <MediaPlaceholder
             id="VIDEO 2"
             type="video"
             aspectRatio="aspect-square"
-            className="w-full h-full"
+            className="w-full h-full rounded-none"
             description="Step-by-step demonstration: Water, eggs, start button"
           />
         </div>
 
-        {/* 3 Step Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
-          {steps.map((s, idx) => (
+        {/* 3 Step Image Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {steps.map((s) => (
             <div
-              key={idx}
-              className="p-5 rounded-2xl bg-white border border-stone-200 shadow-sm text-center space-y-2 hover:shadow-md transition-shadow"
+              key={s.num}
+              className="p-4 rounded-2xl bg-[#f4f7fb] border border-slate-200 shadow-sm space-y-4 text-center"
             >
-              <div className="w-9 h-9 mx-auto rounded-full bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-xs">
-                {s.num}
+              <div className="rounded-xl overflow-hidden aspect-[4/3] bg-white">
+                <MediaPlaceholder
+                  id={s.imageId}
+                  aspectRatio="aspect-[4/3]"
+                  className="w-full h-full rounded-none"
+                  description={s.title}
+                />
               </div>
-              <h3 className="text-base font-bold text-slate-900">{s.title}</h3>
-              <p className="text-xs text-slate-600 font-medium leading-relaxed">{s.desc}</p>
+              <div className="space-y-1.5 pb-2">
+                <div className="w-9 h-9 mx-auto rounded-full bg-[#021d3a] text-[#f8e71c] font-black text-base flex items-center justify-center">
+                  {s.num}
+                </div>
+                <h3 className="text-lg font-extrabold text-[#021d3a]">{s.title}</h3>
+                <p className="text-sm text-slate-600 font-medium">{s.desc}</p>
+              </div>
             </div>
           ))}
         </div>
 
-        {/* CTA Button */}
-        <div className="pt-2 max-w-sm mx-auto">
-          <button
+        <div className="pt-2">
+          <OrderCtaButton
             onClick={onOrderClick}
-            className="w-full py-4 px-6 rounded-full bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-lg shadow-xl transform active:scale-95 transition-all flex items-center justify-center gap-2"
-          >
-            <Sparkles className="w-5 h-5 text-amber-400" />
-            <span>GET MINE TODAY</span>
-            <ArrowRight className="w-5 h-5 text-amber-400" />
-          </button>
+            label="Order Now!"
+            sublabel="Payment on Delivery"
+            variant="navy"
+          />
         </div>
       </div>
     </section>
   );
 };
-

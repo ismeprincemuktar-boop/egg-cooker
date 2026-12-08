@@ -1,8 +1,9 @@
 import React from 'react';
 import { PRICING_PACKAGES } from '../data/landingData';
 import { PricingPackage } from '../types';
-import { Check, ArrowRight, ShoppingBag } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { MediaPlaceholder } from './MediaPlaceholder';
+import { OrderCtaButton } from './OrderCtaButton';
 
 interface PricingSectionProps {
   selectedPackageId: string;
@@ -16,76 +17,104 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   onOrderNowClick,
 }) => {
   return (
-    <section id="pricing-section" className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-100 text-slate-900">
-      <div className="max-w-4xl mx-auto text-center space-y-8">
-        {/* Section Headline */}
+    <section id="pricing-section" className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-white text-slate-900">
+      <div className="max-w-5xl mx-auto text-center space-y-8">
         <div className="space-y-3">
-          <h2 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-tight">
-            Select Your Package &{' '}
-            <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
-              Save Up To ₦25,000
-            </span>
+          <h2 className="text-3xl sm:text-5xl font-black uppercase text-[#021d3a] tracking-tight leading-tight">
+            CHOOSE YOUR PACKAGE & SAVE UP TO ₦40,000
           </h2>
-          <p className="text-slate-700 text-lg sm:text-2xl max-w-2xl mx-auto font-semibold">
-            100% Free Express Delivery Nationwide • Pay Cash / Transfer On Delivery
+          <p className="text-slate-600 text-lg sm:text-2xl max-w-2xl mx-auto font-medium">
+            Free Express Delivery Nationwide · Pay Cash or Transfer on Delivery
           </p>
         </div>
 
-        {/* IMAGE 10 Package Showcase */}
-        <div className="max-w-xs mx-auto rounded-3xl overflow-hidden border-2 border-amber-300 shadow-lg bg-slate-900 aspect-square">
-          <MediaPlaceholder
-            id="IMAGE 10"
-            aspectRatio="aspect-square"
-            className="w-full h-full object-cover"
-            description="Automatic Electric Egg Cooker complete package summary"
-          />
+        {/* Dual Package Visual Boxes */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-3xl mx-auto">
+          <div className="rounded-2xl overflow-hidden border-2 border-[#021d3a] shadow-lg bg-white">
+            <MediaPlaceholder
+              id="MW_RETAIL_COUNTER"
+              aspectRatio="aspect-square"
+              className="w-full rounded-none"
+              description="Egg cooker, retail box, and free measuring cup on kitchen counter"
+              caption="1 Unit Special Promo + Free Cup — ₦45,000"
+            />
+          </div>
+          <div className="rounded-2xl overflow-hidden border-2 border-[#021d3a] shadow-lg bg-white">
+            <MediaPlaceholder
+              id="MW_RETAIL_STUDIO"
+              aspectRatio="aspect-square"
+              className="w-full rounded-none"
+              description="Factory-sealed 6-egg electric cooker retail box, unit, and measuring cup"
+              caption="Factory-Sealed Box · Inspect Before Paying"
+            />
+          </div>
         </div>
 
-        {/* 3 Package Selector Cards */}
+        {/* 3 Package Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 text-left">
           {PRICING_PACKAGES.map((pkg) => {
             const isSelected = selectedPackageId === pkg.id;
+            const highlight = pkg.isPopular || isSelected;
 
             return (
               <div
                 key={pkg.id}
                 onClick={() => onSelectPackage(pkg)}
-                className={`relative rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 cursor-pointer ${
-                  pkg.isPopular || isSelected
-                    ? 'bg-gradient-to-b from-amber-500/10 via-white to-amber-50 border-2 border-amber-400 shadow-xl scale-102'
-                    : 'bg-stone-50 border border-stone-200 hover:border-amber-300 shadow-md'
+                className={`relative rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer ${
+                  highlight
+                    ? 'bg-[#021d3a] text-white border-4 border-[#f8e71c] shadow-2xl'
+                    : 'bg-[#f4f7fb] text-slate-900 border border-slate-200 hover:border-[#021d3a]'
                 }`}
               >
-                {pkg.badge && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[11px] font-black tracking-widest uppercase bg-amber-500 text-slate-950 shadow-sm">
-                    {pkg.badge}
-                  </div>
-                )}
-
-                <div className="space-y-4 pt-1">
+                <div className="space-y-4">
                   <div>
-                    <h3 className="text-xl font-black text-slate-900">{pkg.title}</h3>
-                    <p className="text-xs text-slate-600">{pkg.subtitle}</p>
-                  </div>
-
-                  <div>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-3xl font-black font-mono text-amber-700">
-                        ₦{pkg.offerPrice.toLocaleString()}
-                      </span>
-                      <span className="text-xs font-mono text-stone-400 line-through">
-                        ₦{pkg.originalPrice.toLocaleString()}
-                      </span>
-                    </div>
-                    <p className="text-xs font-bold text-emerald-700 mt-0.5">
-                      Save ₦{pkg.savingAmount.toLocaleString()}
+                    {pkg.badge && (
+                      <p
+                        className={`text-xs font-black uppercase tracking-widest mb-1 ${
+                          highlight ? 'text-[#f8e71c]' : 'text-[#021d3a]'
+                        }`}
+                      >
+                        {pkg.badge}
+                      </p>
+                    )}
+                    <h3 className={`text-2xl font-black ${highlight ? 'text-white' : 'text-[#021d3a]'}`}>
+                      {pkg.title}
+                    </h3>
+                    <p className={`text-xs mt-1 ${highlight ? 'text-white/80' : 'text-slate-600'}`}>
+                      {pkg.subtitle}
                     </p>
                   </div>
 
-                  <div className="space-y-2 text-xs text-slate-700 pt-1">
+                  <div>
+                    <div className="flex items-baseline gap-2.5">
+                      <span
+                        className={`text-3xl sm:text-4xl font-black font-mono ${
+                          highlight ? 'text-[#f8e71c]' : 'text-[#021d3a]'
+                        }`}
+                      >
+                        ₦{pkg.offerPrice.toLocaleString()}
+                      </span>
+                      <span
+                        className={`text-sm font-mono line-through ${
+                          highlight ? 'text-white/50' : 'text-slate-400'
+                        }`}
+                      >
+                        ₦{pkg.originalPrice.toLocaleString()}
+                      </span>
+                    </div>
+                    <p className={`text-xs font-bold mt-1 ${highlight ? 'text-[#f8e71c]' : 'text-emerald-700'}`}>
+                      You Save ₦{pkg.savingAmount.toLocaleString()}
+                    </p>
+                  </div>
+
+                  <div className={`space-y-2 text-xs pt-2 ${highlight ? 'text-white/90' : 'text-slate-700'}`}>
                     {pkg.features.slice(0, 4).map((feat, idx) => (
                       <div key={idx} className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                        <Check
+                          className={`w-4 h-4 shrink-0 ${
+                            highlight ? 'text-[#f8e71c]' : 'text-emerald-600'
+                          }`}
+                        />
                         <span>{feat}</span>
                       </div>
                     ))}
@@ -94,18 +123,19 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
 
                 <div className="pt-6">
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       onSelectPackage(pkg);
                       onOrderNowClick();
                     }}
-                    className={`w-full py-3 rounded-full font-bold text-xs tracking-wide transition-all shadow-md flex items-center justify-center gap-1.5 ${
-                      pkg.isPopular || isSelected
-                        ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-amber-500/20'
-                        : 'bg-slate-900 hover:bg-slate-800 text-white'
+                    className={`w-full py-3.5 rounded-full font-black text-sm tracking-wide transition-all cursor-pointer ${
+                      highlight
+                        ? 'bg-[#f8e71c] hover:bg-[#fef08a] text-slate-950'
+                        : 'bg-[#021d3a] hover:bg-[#062b52] text-[#f8e71c]'
                     }`}
                   >
-                    <span>SELECT PACKAGE</span>
+                    Select {pkg.title}
                   </button>
                 </div>
               </div>
@@ -113,19 +143,15 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           })}
         </div>
 
-        {/* CTA Button */}
-        <div className="pt-4 max-w-sm mx-auto">
-          <button
+        <div className="pt-2">
+          <OrderCtaButton
             onClick={onOrderNowClick}
-            className="w-full py-4 px-6 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-lg shadow-xl shadow-amber-500/25 transform active:scale-95 transition-all flex items-center justify-center gap-2 group"
-          >
-            <ShoppingBag className="w-5 h-5 fill-slate-950" />
-            <span>ORDER NOW — PAY ON DELIVERY</span>
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-          </button>
+            label="Order Now!"
+            sublabel="Payment on Delivery"
+            variant="navy"
+          />
         </div>
       </div>
     </section>
   );
 };
-

@@ -19,9 +19,23 @@ import { OrderFormSection } from './components/OrderFormSection';
 import { TrustSection } from './components/TrustSection';
 import { FinalCtaSection } from './components/FinalCtaSection';
 import { StickyBottomCta } from './components/StickyBottomCta';
-import { SectionDivider } from './components/SectionDivider';
+import { AdminSheetPage } from './components/AdminSheetPage';
+import { saveOrderToFirestore } from './firebase';
+
+function isSheetRoute(): boolean {
+  const path = window.location.pathname.replace(/\/+$/, '');
+  return path === '/sheet';
+}
 
 export default function App() {
+  const [onSheetRoute, setOnSheetRoute] = useState<boolean>(() => isSheetRoute());
+
+  useEffect(() => {
+    const handlePopState = () => setOnSheetRoute(isSheetRoute());
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   const [contact] = useState<ContactSettings>(() => {
     const saved = localStorage.getItem('egg_cooker_contact');
     if (saved) {
@@ -39,17 +53,15 @@ export default function App() {
     return DEFAULT_CONTACT_SETTINGS;
   });
 
-  const [selectedPackage, setSelectedPackage] = useState<PricingPackage>(PRICING_PACKAGES[0]); // Default 1 Cooker
+  const [selectedPackage, setSelectedPackage] = useState<PricingPackage>(PRICING_PACKAGES[0]);
 
-  // Inject Schema.org JSON-LD for rich snippets and search optimization
   useEffect(() => {
+    if (onSheetRoute) return;
+
     const schemaData = {
       "@context": "https://schema.org/",
       "@type": "Product",
       "name": "Automatic Electric Egg Cooker (6 Egg Capacity)",
-      "image": [
-        "https://images.unsplash.com/photo-1525351484163-7529414344d8"
-      ],
       "description": "Ultra-fast automatic electric egg cooker with one-touch steam cooking, automatic shut off, and easy peeling.",
       "brand": {
         "@type": "Brand",
@@ -59,7 +71,7 @@ export default function App() {
         "@type": "Offer",
         "url": window.location.href,
         "priceCurrency": "NGN",
-        "price": "25000",
+        "price": "45000",
         "priceValidUntil": "2026-12-31",
         "itemCondition": "https://schema.org/NewCondition",
         "availability": "https://schema.org/InStock",
@@ -83,7 +95,11 @@ export default function App() {
     return () => {
       document.head.removeChild(script);
     };
-  }, [contact.businessName]);
+  }, [contact.businessName, onSheetRoute]);
+
+  if (onSheetRoute) {
+    return <AdminSheetPage />;
+  }
 
   const scrollToOrderForm = () => {
     const formElement = document.getElementById('order-form-section');
@@ -92,76 +108,56 @@ export default function App() {
     }
   };
 
-  const handleOrderSuccess = (_record: OrderRecord) => {
-    // order handled
+  const handleOrderSuccess = (record: OrderRecord) => {
+    saveOrderToFirestore(record).catch((err) => {
+      console.error('Failed to persist order to Firestore:', err);
+    });
   };
 
   return (
-    <div className="min-h-screen bg-white font-sans text-slate-900 selection:bg-amber-500 selection:text-white pb-20 sm:pb-24">
+    <div className="min-h-screen bg-[#021d3a] text-slate-900 selection:bg-[#f8e71c] selection:text-[#021d3a] pb-20">
       <main>
-        {/* SECTION 1: FULL WIDTH HERO */}
-        <HeroSection contact={contact} onOrderClick={scrollToOrderForm} />
+        {/* SECTION 1: NAVY HERO */}
+        <HeroSection onOrderClick={scrollToOrderForm} />
 
-        <SectionDivider variant="gold-node" icon="sparkles" />
+        {/* SECTION 2: WHITE VIDEO SHOWCASE */}
+        <VideoSection onOrderClick={scrollToOrderForm} />
 
-        {/* SECTION 2: VIDEO */}
-        <VideoSection />
-
-        <SectionDivider variant="glowing-bar" />
-
-        {/* SECTION 3: THE DAILY STRUGGLE */}
+        {/* SECTION 3: ICE SLATE DAILY STRUGGLE */}
         <DailyStruggleSection onOrderClick={scrollToOrderForm} />
 
-        <SectionDivider variant="gold-node" icon="flame" />
-
-        {/* SECTION 4: INTRODUCE THE SOLUTION */}
+        {/* SECTION 4: NAVY SOLUTION */}
         <SolutionSection onOrderClick={scrollToOrderForm} />
 
-        <SectionDivider variant="slant" />
-
-        {/* SECTION 5: VIDEO DEMONSTRATION */}
+        {/* SECTION 5: WHITE VIDEO DEMO */}
         <VideoDemoSection onOrderClick={scrollToOrderForm} />
 
-        <SectionDivider variant="gold-node" icon="star" />
-
-        {/* SECTION 6: FEATURES + BENEFITS */}
-        <FeaturesSection />
-
-        <SectionDivider variant="minimal-dots" />
-
-        {/* SECTION 7: IMAGE GALLERY */}
+        {/* SECTION 6: NAVY GALLERY (9 IMAGE BOXES) */}
         <GallerySection onOrderClick={scrollToOrderForm} />
 
-        <SectionDivider variant="gold-node" icon="shield" />
+        {/* SECTION 7: WHITE FEATURES */}
+        <FeaturesSection onOrderClick={scrollToOrderForm} />
 
-        {/* SECTION 8: WHO IS THIS FOR */}
-        <AudienceSection />
+        {/* SECTION 8: ICE SLATE AUDIENCE */}
+        <AudienceSection onOrderClick={scrollToOrderForm} />
 
-        <SectionDivider variant="glowing-bar" />
+        {/* SECTION 9: NAVY WHY PEOPLE LOVE IT */}
+        <WhyPeopleLoveItSection onOrderClick={scrollToOrderForm} />
 
-        {/* SECTION 9: WHY PEOPLE LOVE IT */}
-        <WhyPeopleLoveItSection />
-
-        <SectionDivider variant="gold-node" icon="zap" />
-
-        {/* SECTION 10 & 11: PRICING & PACKAGES */}
+        {/* SECTION 10: WHITE PRICING */}
         <PricingSection
           selectedPackageId={selectedPackage.id}
           onSelectPackage={setSelectedPackage}
           onOrderNowClick={scrollToOrderForm}
         />
 
-        {/* SECTION 12: LIMITED STOCK */}
+        {/* SECTION 11: NAVY LIMITED STOCK */}
         <LimitedStockSection />
 
-        <SectionDivider variant="gold-node" icon="sparkles" />
-
-        {/* SECTION 13: FAQ */}
+        {/* SECTION 12: ICE SLATE FAQ */}
         <FaqSection />
 
-        <SectionDivider variant="glowing-bar" />
-
-        {/* SECTION 14: ORDER FORM & GOOGLE APPS SCRIPT BACKEND */}
+        {/* SECTION 13: WHITE ORDER FORM */}
         <OrderFormSection
           contact={contact}
           selectedPackage={selectedPackage}
@@ -169,19 +165,17 @@ export default function App() {
           onOrderSuccess={handleOrderSuccess}
         />
 
-        <SectionDivider variant="gold-node" icon="shield" />
-
-        {/* SECTION 15: TRUST SECTION */}
+        {/* SECTION 14: ICE SLATE TRUST & CUSTOMER VIDEOS */}
         <TrustSection onOrderClick={scrollToOrderForm} />
 
-        {/* SECTION 16: FINAL CTA */}
+        {/* SECTION 15: NAVY FINAL CTA */}
         <FinalCtaSection onOrderClick={scrollToOrderForm} />
       </main>
 
-      {/* Mobile Sticky Bottom CTA */}
       <StickyBottomCta
         onOrderClick={scrollToOrderForm}
         offerPrice={selectedPackage.offerPrice}
+        originalPrice={selectedPackage.originalPrice}
       />
     </div>
   );

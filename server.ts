@@ -29,6 +29,67 @@ const orders: Required<OrderPayload>[] = [];
 
 const processedOrderIds = new Set<string>();
 
+function formatNigerianPhone(rawPhone: string): string {
+  const digits = rawPhone.replace(/[^0-9]/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("2340") && digits.length >= 14) {
+    return "234" + digits.slice(4);
+  }
+  if (digits.startsWith("234") && digits.length >= 13) {
+    return digits;
+  }
+  if (digits.startsWith("0") && digits.length >= 10) {
+    return "234" + digits.slice(1);
+  }
+  if (digits.length === 10 && /^[789]/.test(digits)) {
+    return "234" + digits;
+  }
+  return digits;
+}
+
+function sendKudiSmsConfirmation(order: Required<OrderPayload>): boolean {
+  const token = process.env.KUDISMS_TOKEN?.trim();
+  if (!token) {
+    return false;
+  }
+
+  const recipient = formatNigerianPhone(order.phone || order.whatsapp);
+  if (!recipient || recipient.length < 10) {
+    console.warn("KudiSMS skipped: invalid recipient phone for order:", order.id);
+    return false;
+  }
+
+  const senderID = (process.env.KUDISMS_SENDER_ID || "EGG COOKER").trim();
+  const gateway = (process.env.KUDISMS_GATEWAY || "2").trim();
+  const firstName = order.name.split(/\s+/)[0] || "Customer";
+  const smsAmount = String(order.totalAmount).replace(/₦/g, "NGN ");
+  const message = `Hello ${firstName}, your EGG COOKER order ${order.id} (${order.packageTitle} - ${smsAmount}, Pay on Delivery) is confirmed. Our dispatch rider will call you before delivery. Questions? Call/Chat: 07025669554.`;
+
+  fetch("https://my.kudisms.net/api/sms", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      token,
+      senderID,
+      recipients: recipient,
+      message,
+      gateway,
+    }),
+    signal: AbortSignal.timeout(10000),
+  })
+    .then(async (res) => {
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && body?.status === "success") {
+        console.log("KudiSMS confirmation sent for order:", order.id);
+      } else {
+        console.warn("KudiSMS response warning for order:", order.id, body?.msg || res.status);
+      }
+    })
+    .catch((err) => console.warn("KudiSMS request error for order:", order.id, err?.message || err));
+
+  return true;
+}
+
 // API Endpoint to process and record orders
 app.post("/api/orders", async (req, res) => {
   try {
@@ -141,6 +202,9 @@ app.post("/api/orders", async (req, res) => {
       googleSheetSynced = true;
     }
 
+    // Send instant customer confirmation SMS via KudiSMS once per unique order
+    const smsQueued = sendKudiSmsConfirmation(fullOrder);
+
     return res.status(200).json({
       success: true,
       message: "Order placed successfully!",
@@ -148,6 +212,7 @@ app.post("/api/orders", async (req, res) => {
       timestamp: fullOrder.timestamp,
       order: fullOrder,
       googleSheetSynced,
+      smsQueued,
     });
   } catch (error) {
     console.error("Order error:", error);

@@ -1,68 +1,99 @@
 import React from 'react';
 import { FEATURES_DATA } from '../data/landingData';
-import { Touchpad, Egg, PowerOff, Flame, Clock, Sparkles, Box, ShieldCheck, Check } from 'lucide-react';
+import { Touchpad, Egg, PowerOff, Flame, Clock, Sparkles, Box, ShieldCheck } from 'lucide-react';
+import { MediaPlaceholder } from './MediaPlaceholder';
+import { OrderCtaButton } from './OrderCtaButton';
 
-export const FeaturesSection: React.FC = () => {
+interface FeaturesSectionProps {
+  onOrderClick: () => void;
+}
+
+export const FeaturesSection: React.FC<FeaturesSectionProps> = ({ onOrderClick }) => {
   const getIcon = (name: string) => {
     switch (name) {
-      case 'Touchpad': return <Touchpad className="w-6 h-6 text-amber-600" />;
-      case 'Egg': return <Egg className="w-6 h-6 text-amber-600" />;
-      case 'PowerOff': return <PowerOff className="w-6 h-6 text-amber-600" />;
-      case 'Flame': return <Flame className="w-6 h-6 text-amber-600" />;
-      case 'Clock': return <Clock className="w-6 h-6 text-amber-600" />;
-      case 'Sparkles': return <Sparkles className="w-6 h-6 text-amber-600" />;
-      case 'Box': return <Box className="w-6 h-6 text-amber-600" />;
-      default: return <ShieldCheck className="w-6 h-6 text-amber-600" />;
+      case 'Touchpad':
+        return <Touchpad className="w-6 h-6 text-[#021d3a]" />;
+      case 'Egg':
+        return <Egg className="w-6 h-6 text-[#021d3a]" />;
+      case 'PowerOff':
+        return <PowerOff className="w-6 h-6 text-[#021d3a]" />;
+      case 'Flame':
+        return <Flame className="w-6 h-6 text-[#021d3a]" />;
+      case 'Clock':
+        return <Clock className="w-6 h-6 text-[#021d3a]" />;
+      case 'Sparkles':
+        return <Sparkles className="w-6 h-6 text-[#021d3a]" />;
+      case 'Box':
+        return <Box className="w-6 h-6 text-[#021d3a]" />;
+      default:
+        return <ShieldCheck className="w-6 h-6 text-[#021d3a]" />;
     }
   };
 
   return (
-    <section className="py-6 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-100 text-slate-900">
-      <div className="max-w-7xl mx-auto space-y-4">
-        {/* Section Header */}
-        <div className="text-center space-y-2 max-w-3xl mx-auto">
-          <h2 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-tight">
-            Designed To Make Your Life{' '}
-            <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 bg-clip-text text-transparent">
-              Effortless
-            </span>
+    <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-white text-slate-900">
+      <div className="max-w-5xl mx-auto text-center space-y-8">
+        <div className="space-y-3 max-w-3xl mx-auto">
+          <h2 className="text-3xl sm:text-5xl font-black uppercase text-[#021d3a] tracking-tight leading-tight">
+            ENGINEERED FOR SPEED, SAFETY & ZERO MESS
           </h2>
-
-          <p className="text-slate-700 text-lg sm:text-2xl font-semibold max-w-3xl mx-auto">
-            Every feature of our Automatic Electric Egg Cooker is engineered with your convenience, speed, and safety in mind.
+          <p className="text-slate-600 text-lg sm:text-2xl font-medium">
+            Every detail built to save cooking gas and busy morning minutes.
           </p>
         </div>
 
-        {/* Feature Icon Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Dual Featured Product Images Box */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-4xl mx-auto">
+          <div className="rounded-2xl overflow-hidden border-2 border-[#021d3a] shadow-lg bg-white">
+            <MediaPlaceholder
+              id="MW_LID_TRAY"
+              aspectRatio="aspect-[4/3]"
+              className="w-full rounded-none"
+              description="Transparent lid to monitor eggs and detachable 6-egg tray for easy cleaning"
+              caption="Transparent Lid & Detachable 6-Egg Tray"
+            />
+          </div>
+          <div className="rounded-2xl overflow-hidden border-2 border-[#021d3a] shadow-lg bg-white">
+            <MediaPlaceholder
+              id="MW_FEATURE_COLLAGE"
+              aspectRatio="aspect-[4/3]"
+              className="w-full rounded-none"
+              description="Accurate timing, 6 eggs capacity, multi-functional egg cooker overview"
+              caption="Accurate Timing · 6-Egg Capacity · Multi-Functional"
+            />
+          </div>
+        </div>
+
+        {/* 8 Clean Feature Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-center">
           {FEATURES_DATA.map((feat, i) => (
             <div
               key={i}
-              className="p-6 rounded-3xl bg-white border border-slate-200 hover:border-amber-400 shadow-sm transition-all hover:-translate-y-1 space-y-4 relative overflow-hidden group"
+              className="p-5 rounded-2xl bg-[#f4f7fb] border border-slate-200 space-y-3 hover:-translate-y-0.5 transition-transform"
             >
-              {feat.badge && (
-                <span className="absolute top-4 right-4 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold uppercase tracking-wider">
-                  {feat.badge}
-                </span>
-              )}
-
-              <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 mx-auto rounded-xl bg-[#f8e71c] flex items-center justify-center shadow-xs">
                 {getIcon(feat.iconName)}
               </div>
 
-              <div className="space-y-2">
-                <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-600" />
+              <div className="space-y-1.5">
+                <h3 className="text-base font-extrabold text-[#021d3a]">
                   {feat.title}
                 </h3>
-
-                <p className="text-slate-600 text-sm leading-relaxed">
-                  <strong className="text-amber-800 font-bold">Benefit: </strong>
+                <p className="text-slate-600 text-xs sm:text-sm font-medium leading-relaxed">
                   {feat.benefit}
                 </p>
               </div>
             </div>
           ))}
+        </div>
+
+        <div className="pt-2">
+          <OrderCtaButton
+            onClick={onOrderClick}
+            label="Order Now!"
+            sublabel="Payment on Delivery"
+            variant="navy"
+          />
         </div>
       </div>
     </section>
