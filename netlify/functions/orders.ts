@@ -225,7 +225,7 @@ export async function handler(event: NetlifyEvent) {
             if (res.ok && body?.status === "success") {
               smsSent = true;
               smsStatusMsg = "sent";
-              console.log("KudiSMS confirmation sent:", fullOrder.id, recipient);
+              console.log("KudiSMS confirmation sent:", fullOrder.id, recipient, rawText);
             } else {
               smsStatusMsg = body?.error_code
                 ? `${body.error_code}: ${body.msg || "KudiSMS error"}`

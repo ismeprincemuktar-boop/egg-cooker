@@ -80,7 +80,7 @@ function sendKudiSmsConfirmation(order: Required<OrderPayload>): boolean {
     .then(async (res) => {
       const body = await res.json().catch(() => ({}));
       if (res.ok && body?.status === "success") {
-        console.log("KudiSMS confirmation sent for order:", order.id);
+        console.log("KudiSMS confirmation sent for order:", order.id, JSON.stringify(body));
       } else {
         console.warn("KudiSMS response warning for order:", order.id, body?.msg || res.status);
       }
