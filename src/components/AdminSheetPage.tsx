@@ -29,6 +29,7 @@ import {
   Check,
   ExternalLink,
   Copy,
+  FileCode2,
 } from 'lucide-react';
 import {
   auth,
@@ -45,11 +46,217 @@ import {
   deleteOrderFromFirestore,
 } from '../firebase';
 import { OrderRecord } from '../types';
-import { NIGERIAN_STATES } from '../data/landingData';
+import { NIGERIAN_STATES, DEFAULT_CONTACT_SETTINGS } from '../data/landingData';
 
 interface LiveOrder extends OrderRecord {
+  docId?: string;
+  createdAtMs?: number;
   numericTotal?: number;
   source?: 'firestore' | 'server';
+}
+
+const TWO_WAY_APPS_SCRIPT_CODE = `/**
+ * GOOGLE APPS SCRIPT (2-WAY SYNC) FOR AUTOMATIC ELECTRIC EGG COOKER ORDERS
+ *
+ * Instructions:
+ * 1. Open your Google Sheet.
+ * 2. Click Extensions > Apps Script.
+ * 3. Replace all code in Code.gs with this script and click Save.
+ * 4. Click Deploy > Manage deployments > Edit (pencil icon) > Version: "New version" > Deploy.
+ *    (Make sure "Execute as": "Me" and "Who has access": "Anyone".)
+ */
+
+function handleRequest(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        "Order ID",
+        "Timestamp",
+        "Name",
+        "Phone",
+        "WhatsApp",
+        "Email",
+        "State",
+        "City",
+        "Address",
+        "Quantity",
+        "Package Title",
+        "Total Amount",
+        "Order Bump",
+        "Status"
+      ]);
+      sheet.getRange(1, 1, 1, 14).setFontWeight("bold").setBackground("#FFF3E0");
+    }
+
+    var data = {};
+    if (e && e.postData && e.postData.contents) {
+      try {
+        data = JSON.parse(e.postData.contents);
+      } catch (err) {
+        data = (e && e.parameter) ? e.parameter : {};
+      }
+    } else if (e && e.parameter) {
+      data = e.parameter;
+    }
+
+    var action = String(data.action || (e && e.parameter && e.parameter.action) || "").toLowerCase();
+
+    // 1. LIST active orders in Google Sheet (used by /sheet 2-way sync)
+    if (action === "list") {
+      var lastRow = sheet.getLastRow();
+      var rows = [];
+      if (lastRow > 1) {
+        var values = sheet.getRange(2, 1, lastRow - 1, 14).getValues();
+        for (var i = 0; i < values.length; i++) {
+          var oid = String(values[i][0] || "").trim();
+          if (oid) {
+            rows.push({
+              orderId: oid,
+              status: String(values[i][13] || "Pending").trim()
+            });
+          }
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({
+        result: "ok",
+        orders: rows
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 2. DELETE an order row when deleted from /sheet
+    if (action === "delete") {
+      var delId = String(data.orderId || (e && e.parameter && e.parameter.orderId) || "").trim();
+      var deleted = false;
+      if (delId && sheet.getLastRow() > 1) {
+        var idCol = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
+        for (var d = idCol.length - 1; d >= 0; d--) {
+          if (String(idCol[d][0]).trim() === delId) {
+            sheet.deleteRow(d + 2);
+            deleted = true;
+          }
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({
+        result: "ok",
+        deleted: deleted
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 3. UPDATE status when changed in /sheet
+    if (action === "updatestatus") {
+      var updId = String(data.orderId || (e && e.parameter && e.parameter.orderId) || "").trim();
+      var nextStatus = String(data.status || (e && e.parameter && e.parameter.status) || "").trim();
+      var updated = false;
+      if (updId && nextStatus && sheet.getLastRow() > 1) {
+        var ids = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
+        for (var u = 0; u < ids.length; u++) {
+          if (String(ids[u][0]).trim() === updId) {
+            sheet.getRange(u + 2, 14).setValue(nextStatus);
+            updated = true;
+          }
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({
+        result: "ok",
+        updated: updated
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 4. CREATE / append new order
+    if (!data.name && !data.phone && !data.orderId) {
+      return ContentService.createTextOutput(JSON.stringify({ result: "ignored_empty" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var targetOrderId = String(data.orderId || "");
+    if (targetOrderId) {
+      var curLastRow = sheet.getLastRow();
+      if (curLastRow > 1) {
+        var existingIds = sheet.getRange(2, 1, curLastRow - 1, 1).getValues();
+        for (var k = 0; k < existingIds.length; k++) {
+          if (String(existingIds[k][0]) === targetOrderId) {
+            return ContentService.createTextOutput(JSON.stringify({ result: "already_exists" }))
+              .setMimeType(ContentService.MimeType.JSON);
+          }
+        }
+      }
+    }
+
+    sheet.appendRow([
+      targetOrderId || ("EGG-" + Math.floor(100000 + Math.random() * 900000)),
+      data.timestamp || new Date().toLocaleString(),
+      data.name || "",
+      "'" + (data.phone || ""),
+      "'" + (data.whatsapp || data.phone || ""),
+      data.email || "",
+      data.state || "",
+      data.city || "",
+      data.address || "",
+      data.quantity || 1,
+      data.packageTitle || "Standard",
+      data.totalAmount || "",
+      data.orderBump || "No",
+      data.status || "Pending"
+    ]);
+
+    return ContentService.createTextOutput(JSON.stringify({ result: "success" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ result: "error", error: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  return handleRequest(e);
+}
+
+function doGet(e) {
+  return handleRequest(e);
+}`;
+
+function getActiveGoogleSheetWebhookUrl(): string {
+  try {
+    const raw = localStorage.getItem('egg_cooker_contact');
+    if (raw) {
+      const parsed = JSON.parse(raw) as { googleSheetsWebhookUrl?: string };
+      if (
+        parsed?.googleSheetsWebhookUrl &&
+        parsed.googleSheetsWebhookUrl.startsWith('https://script.google.com/')
+      ) {
+        return parsed.googleSheetsWebhookUrl;
+      }
+    }
+  } catch {
+    // Fallback to default webhook URL
+  }
+  return DEFAULT_CONTACT_SETTINGS.googleSheetsWebhookUrl || '';
+}
+
+function notifyGoogleSheet(payload: Record<string, unknown>): void {
+  const webhookUrl = getActiveGoogleSheetWebhookUrl();
+  if (!webhookUrl || !webhookUrl.startsWith('http')) return;
+  try {
+    const params = new URLSearchParams();
+    Object.entries(payload).forEach(([k, v]) => {
+      if (v !== undefined && v !== null) {
+        params.set(k, String(v));
+      }
+    });
+    const targetUrl = webhookUrl.includes('?')
+      ? `${webhookUrl}&${params.toString()}`
+      : `${webhookUrl}?${params.toString()}`;
+    fetch(targetUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    }).catch(() => {});
+  } catch {
+    // Ignore webhook errors so dashboard operations never block
+  }
 }
 
 const STATUS_STYLE: Record<string, string> = {
@@ -89,11 +296,16 @@ export const AdminSheetPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('All');
   const [stateFilter, setStateFilter] = useState<string>('All');
 
-  // Row interaction state
+  // Row interaction & Google Sheet sync state
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<LiveOrder | null>(null);
   const [syncingServerOrders, setSyncingServerOrders] = useState(false);
+  const [syncingGoogleSheet, setSyncingGoogleSheet] = useState(false);
+  const [sheetSyncNotice, setSheetSyncNotice] = useState<string | null>(null);
+  const [showAppsScriptModal, setShowAppsScriptModal] = useState(false);
+  const [copiedScript, setCopiedScript] = useState(false);
+  const autoSyncedSheetRef = React.useRef(false);
 
   // 1. Auth readiness gate + Admin verification
   useEffect(() => {
@@ -152,7 +364,9 @@ export const AdminSheetPage: React.FC = () => {
       (snapshot) => {
         const rows: LiveOrder[] = snapshot.docs.map((d) => {
           const data = d.data() as Record<string, unknown>;
+          const createdAtField = data.createdAt as { toMillis?: () => number } | undefined;
           return {
+            docId: d.id,
             id: String(data.id || d.id),
             timestamp: String(data.timestamp || ''),
             name: String(data.name || ''),
@@ -172,6 +386,10 @@ export const AdminSheetPage: React.FC = () => {
             orderBump: Boolean(data.orderBump),
             orderBumpItem: String(data.orderBumpItem || ''),
             status: String(data.status || 'Pending'),
+            createdAtMs:
+              typeof createdAtField?.toMillis === 'function'
+                ? createdAtField.toMillis()
+                : undefined,
             source: 'firestore',
           };
         });
@@ -240,6 +458,104 @@ export const AdminSheetPage: React.FC = () => {
       setSyncingServerOrders(false);
     }
   };
+
+  const handleSyncWithGoogleSheet = React.useCallback(
+    async (silent = false, ordersSnapshot?: LiveOrder[]) => {
+      const webhookUrl = getActiveGoogleSheetWebhookUrl();
+      if (!webhookUrl) {
+        if (!silent) setShowAppsScriptModal(true);
+        return;
+      }
+
+      if (!silent) {
+        setSyncingGoogleSheet(true);
+        setSheetSyncNotice(null);
+      }
+
+      try {
+        const sep = webhookUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${webhookUrl}${sep}action=list&_t=${Date.now()}`, {
+          method: 'GET',
+        });
+        const text = await res.text();
+        let data: { result?: string; orders?: Array<{ orderId?: string; status?: string }> } | null = null;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = null;
+        }
+
+        if (!data || data.result !== 'ok' || !Array.isArray(data.orders)) {
+          if (!silent) {
+            setShowAppsScriptModal(true);
+          }
+          return;
+        }
+
+        const sheetStatusById = new Map<string, string>();
+        for (const row of data.orders) {
+          const oid = String(row.orderId || '').trim();
+          if (oid) {
+            sheetStatusById.set(oid, String(row.status || 'Pending').trim());
+          }
+        }
+
+        const currentOrders = ordersSnapshot ?? firestoreOrders;
+        let removedCount = 0;
+        let updatedCount = 0;
+
+        for (const order of currentOrders) {
+          const sheetStatus = sheetStatusById.get(order.id);
+          if (sheetStatus === undefined) {
+            // Skip orders created within the last 60s so in-flight webhooks are not deleted prematurely
+            const isBrandNew =
+              typeof order.createdAtMs === 'number' && Date.now() - order.createdAtMs < 60000;
+            if (!isBrandNew) {
+              await deleteOrderFromFirestore(order.docId || order.id);
+              removedCount++;
+            }
+          } else if (
+            ORDER_STATUS_OPTIONS.includes(sheetStatus as OrderStatus) &&
+            sheetStatus !== order.status
+          ) {
+            await updateOrderStatusInFirestore(order.docId || order.id, sheetStatus as OrderStatus);
+            updatedCount++;
+          }
+        }
+
+        if (!silent || removedCount > 0 || updatedCount > 0) {
+          if (removedCount === 0 && updatedCount === 0) {
+            setSheetSyncNotice('All orders are in sync with Google Sheet.');
+          } else {
+            const parts: string[] = [];
+            if (removedCount > 0) parts.push(`removed ${removedCount} deleted order(s)`);
+            if (updatedCount > 0) parts.push(`updated ${updatedCount} status(es)`);
+            setSheetSyncNotice(`Synced with Google Sheet (${parts.join(', ')}).`);
+          }
+          setTimeout(() => setSheetSyncNotice(null), 5000);
+        }
+      } catch (err) {
+        if (!silent) {
+          setSnapshotError(
+            err instanceof Error ? err.message : 'Could not connect to Google Sheet for sync.'
+          );
+        }
+      } finally {
+        if (!silent) {
+          setSyncingGoogleSheet(false);
+        }
+      }
+    },
+    [firestoreOrders]
+  );
+
+  // Run one background 2-way sync once Firestore loads (no-op silently if old 1-way Apps Script is still live)
+  useEffect(() => {
+    if (loadingOrders || !authReady || !user || !isAuthorizedAdmin) return;
+    if (autoSyncedSheetRef.current) return;
+    autoSyncedSheetRef.current = true;
+    handleSyncWithGoogleSheet(true, firestoreOrders);
+  }, [loadingOrders, authReady, user, isAuthorizedAdmin, firestoreOrders, handleSyncWithGoogleSheet]);
 
   // Client-side instant multi-field search + filters
   const filteredOrders = useMemo(() => {
@@ -340,10 +656,14 @@ export const AdminSheetPage: React.FC = () => {
       if (order.source === 'server') {
         await saveOrderToFirestore(order);
       }
-      await updateOrderStatusInFirestore(order.id, nextStatus);
+      await updateOrderStatusInFirestore(order.docId || order.id, nextStatus);
+      setServerOrders((prev) =>
+        prev.map((o) => (o.id === order.id ? { ...o, status: nextStatus } : o))
+      );
       if (selectedOrder?.id === order.id) {
         setSelectedOrder({ ...selectedOrder, status: nextStatus });
       }
+      notifyGoogleSheet({ action: 'updateStatus', orderId: order.id, status: nextStatus });
     } catch (error) {
       setSnapshotError(error instanceof Error ? error.message : 'Failed to update status.');
     } finally {
@@ -353,18 +673,40 @@ export const AdminSheetPage: React.FC = () => {
 
   const handleDeleteOrder = async (order: LiveOrder) => {
     setUpdatingId(order.id);
+    setSnapshotError(null);
     try {
+      const targetDocId = order.docId || order.id;
       if (order.source !== 'server') {
-        await deleteOrderFromFirestore(order.id);
+        await deleteOrderFromFirestore(targetDocId);
+      } else {
+        // Clean up Firestore doc too in case it existed before snapshot matched
+        deleteOrderFromFirestore(targetDocId).catch(() => {});
       }
+
+      setFirestoreOrders((prev) => prev.filter((o) => o.id !== order.id && o.docId !== targetDocId));
+      setServerOrders((prev) => prev.filter((o) => o.id !== order.id && o.docId !== targetDocId));
       setConfirmDeleteId(null);
       if (selectedOrder?.id === order.id) {
         setSelectedOrder(null);
       }
+
+      // Remove from Express server memory & Google Sheet
+      fetch(`/api/orders/${encodeURIComponent(order.id)}`, { method: 'DELETE' }).catch(() => {});
+      notifyGoogleSheet({ action: 'delete', orderId: order.id });
     } catch (error) {
       setSnapshotError(error instanceof Error ? error.message : 'Failed to delete order.');
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const handleCopyAppsScript = async () => {
+    try {
+      await navigator.clipboard.writeText(TWO_WAY_APPS_SCRIPT_CODE);
+      setCopiedScript(true);
+      setTimeout(() => setCopiedScript(false), 2500);
+    } catch {
+      // Fallback ignored if clipboard blocked
     }
   };
 
@@ -461,9 +803,19 @@ export const AdminSheetPage: React.FC = () => {
           </a>
         </nav>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {user && isAuthorizedAdmin ? (
             <>
+              <button
+                type="button"
+                onClick={() => handleSyncWithGoogleSheet(false)}
+                disabled={syncingGoogleSheet}
+                title="Sync deletions & statuses with Google Sheet"
+                className="px-3 py-2 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${syncingGoogleSheet ? 'animate-spin' : ''}`} />
+                <span>Sync Sheet</span>
+              </button>
               <button
                 type="button"
                 onClick={handleExportCsv}
@@ -471,7 +823,8 @@ export const AdminSheetPage: React.FC = () => {
                 className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#021d3a] text-white hover:bg-[#062b52] disabled:opacity-40 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Export CSV</span>
+                <span className="hidden sm:inline">Export CSV</span>
+                <span className="sm:hidden">CSV</span>
               </button>
               <button
                 type="button"
@@ -746,6 +1099,24 @@ export const AdminSheetPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Sync feedback notice */}
+        {sheetSyncNotice && (
+          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-900 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2">
+              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>{sheetSyncNotice}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSheetSyncNotice(null)}
+              aria-label="Dismiss sync message"
+              className="text-emerald-700 hover:text-emerald-950 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
         {/* Error banner */}
         {snapshotError && (
           <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-800 flex items-center gap-2.5">
@@ -996,23 +1367,54 @@ export const AdminSheetPage: React.FC = () => {
                       </a>
                     </div>
 
-                    <select
-                      value={order.status}
-                      disabled={updatingId === order.id}
-                      onChange={(e) =>
-                        handleStatusChange(order, e.target.value as OrderStatus)
-                      }
-                      aria-label={`Status for ${order.id}`}
-                      className={`px-2.5 py-1.5 rounded-md border text-xs font-semibold cursor-pointer ${
-                        STATUS_STYLE[order.status] || 'bg-slate-50 text-slate-700 border-slate-200'
-                      }`}
-                    >
-                      {ORDER_STATUS_OPTIONS.map((st) => (
-                        <option key={st} value={st}>
-                          {st}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={order.status}
+                        disabled={updatingId === order.id}
+                        onChange={(e) =>
+                          handleStatusChange(order, e.target.value as OrderStatus)
+                        }
+                        aria-label={`Status for ${order.id}`}
+                        className={`px-2.5 py-1.5 rounded-md border text-xs font-semibold cursor-pointer ${
+                          STATUS_STYLE[order.status] || 'bg-slate-50 text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        {ORDER_STATUS_OPTIONS.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+
+                      {confirmDeleteId === order.id ? (
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteOrder(order)}
+                            disabled={updatingId === order.id}
+                            className="px-2.5 py-1.5 rounded-md bg-red-600 text-white text-xs font-bold hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="px-2 py-1.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(order.id)}
+                          aria-label={`Delete order ${order.id}`}
+                          className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -1108,7 +1510,7 @@ export const AdminSheetPage: React.FC = () => {
                 </a>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Check className="w-4 h-4 text-slate-400" />
                 <select
                   value={selectedOrder.status}
@@ -1126,6 +1528,130 @@ export const AdminSheetPage: React.FC = () => {
                     </option>
                   ))}
                 </select>
+
+                {confirmDeleteId === selectedOrder.id ? (
+                  <div className="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteOrder(selectedOrder)}
+                      disabled={updatingId === selectedOrder.id}
+                      className="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                    >
+                      Confirm Delete
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteId(selectedOrder.id)}
+                    className="px-3 py-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Delete
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2-Way Google Sheet Sync Setup Modal */}
+      {showAppsScriptModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          onClick={() => setShowAppsScriptModal(false)}
+        >
+          <div
+            className="w-full max-w-xl bg-white border border-slate-200 rounded-2xl p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-lg bg-[#021d3a] text-[#f8e71c] flex items-center justify-center shrink-0">
+                  <FileCode2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-extrabold text-[#021d3a]">
+                    Enable 2-Way Google Sheet Sync
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Your Google Sheet script currently only pushes new orders 1-way.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAppsScriptModal(false)}
+                aria-label="Close Google Sheet sync instructions"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs text-slate-700 leading-relaxed">
+              <p>
+                Update your Google Apps Script once so deleting or editing rows inside Google Sheets automatically reflects here (and vice versa):
+              </p>
+              <ol className="list-decimal list-inside space-y-1.5 bg-slate-50 border border-slate-200 rounded-xl p-4 font-medium text-slate-800">
+                <li>Click <strong>Copy 2-Way Script</strong> below.</li>
+                <li>Open your Google Sheet and click <strong>Extensions → Apps Script</strong>.</li>
+                <li>Replace all code in <code className="px-1 py-0.5 bg-white border border-slate-200 rounded">Code.gs</code>, paste, and press <strong>Save</strong>.</li>
+                <li>
+                  Click <strong>Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy</strong>.
+                </li>
+              </ol>
+            </div>
+
+            <pre className="bg-slate-900 text-slate-100 rounded-xl p-3.5 text-[11px] font-mono overflow-x-auto max-h-48">
+              {TWO_WAY_APPS_SCRIPT_CODE}
+            </pre>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={handleCopyAppsScript}
+                className="px-4 py-2.5 rounded-xl bg-[#021d3a] hover:bg-[#062b52] text-[#f8e71c] text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
+              >
+                {copiedScript ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-400" />
+                    <span>Copied 2-Way Script</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" />
+                    <span>Copy 2-Way Script</span>
+                  </>
+                )}
+              </button>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAppsScriptModal(false);
+                    handleSyncWithGoogleSheet(false);
+                  }}
+                  className="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Re-Test Sync</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAppsScriptModal(false)}
+                  className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold cursor-pointer"
+                >
+                  Close
+                </button>
               </div>
             </div>
           </div>

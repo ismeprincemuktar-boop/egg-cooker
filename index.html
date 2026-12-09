@@ -21,7 +21,15 @@
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
       fbq('init', '972984621349650');
-      fbq('track', 'PageView');
+      if (window.location.pathname.replace(/\/+$/, '') !== '/sheet') {
+        fbq('track', 'PageView');
+        fbq('track', 'ViewContent', {
+          content_name: 'Automatic Electric Egg Cooker',
+          content_type: 'product',
+          value: 45000,
+          currency: 'NGN',
+        });
+      }
     </script>
     <!-- End Meta Pixel Code -->
   </head>

@@ -59,7 +59,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ onOrderClick }) 
           <OrderCtaButton
             onClick={onOrderClick}
             label="Order Now!"
-            sublabel="Save ₦10,000 – ₦40,000 Today"
+            sublabel="Save ₦10,000 – ₦45,000 Today"
             variant="yellow"
           />
         </div>

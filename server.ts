@@ -138,7 +138,7 @@ app.post("/api/orders", async (req, res) => {
       city: String(data.city).trim(),
       quantity: data.quantity || 1,
       packageTitle: data.packageTitle || "Standard Package",
-      totalAmount: data.totalAmount || "₦20,000",
+      totalAmount: data.totalAmount || "₦45,000",
       orderBump: Boolean(data.orderBump),
       orderBumpItem: data.orderBumpItem || "",
       status: "Pending",
@@ -232,78 +232,155 @@ app.get("/api/orders", (_req, res) => {
   });
 });
 
-// Helper route to export Google Apps Script code template
+// DELETE endpoint to remove an order from server memory
+app.delete("/api/orders/:id", (req, res) => {
+  const targetId = String(req.params.id || "").trim();
+  const initialLen = orders.length;
+  for (let i = orders.length - 1; i >= 0; i--) {
+    if (orders[i].id === targetId) {
+      orders.splice(i, 1);
+    }
+  }
+  processedOrderIds.delete(targetId);
+  res.json({
+    success: true,
+    deleted: orders.length < initialLen,
+    orderId: targetId,
+  });
+});
+
+// Helper route to export Google Apps Script code template (2-way sync)
 app.get("/api/apps-script-code", (_req, res) => {
   const code = `/**
- * GOOGLE APPS SCRIPT FOR AUTOMATIC ELECTRIC EGG COOKER ORDERS
- * 
+ * GOOGLE APPS SCRIPT (2-WAY SYNC) FOR AUTOMATIC ELECTRIC EGG COOKER ORDERS
+ *
  * Instructions:
  * 1. Open your Google Sheet.
  * 2. Click Extensions > Apps Script.
- * 3. Replace all code in Code.gs with this script.
- * 4. Click Save, then click Deploy > New deployment.
- * 5. Select type: "Web app".
- * 6. Set "Execute as": "Me".
- * 7. Set "Who has access": "Anyone".
- * 8. Click Deploy and copy your Web App URL.
- * 9. Paste the Web App URL in your landing page form / settings.
+ * 3. Replace all code in Code.gs with this script and click Save.
+ * 4. Click Deploy > Manage deployments > Edit (pencil icon) > Version: "New version" > Deploy.
+ *    (Make sure "Execute as": "Me" and "Who has access": "Anyone".)
  */
 
 function handleRequest(e) {
   try {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-    
+
     // Ensure Header Row exists
     if (sheet.getLastRow() === 0) {
       sheet.appendRow([
-        "Order ID", 
-        "Timestamp", 
-        "Name", 
-        "Phone", 
-        "WhatsApp", 
-        "Email", 
-        "State", 
-        "City", 
-        "Address", 
-        "Quantity", 
-        "Package Title", 
-        "Total Amount", 
-        "Order Bump", 
+        "Order ID",
+        "Timestamp",
+        "Name",
+        "Phone",
+        "WhatsApp",
+        "Email",
+        "State",
+        "City",
+        "Address",
+        "Quantity",
+        "Package Title",
+        "Total Amount",
+        "Order Bump",
         "Status"
       ]);
       sheet.getRange(1, 1, 1, 14).setFontWeight("bold").setBackground("#FFF3E0");
     }
-    
+
     var data = {};
     if (e && e.postData && e.postData.contents) {
       try {
         data = JSON.parse(e.postData.contents);
       } catch (err) {
-        data = e.parameter || {};
+        data = (e && e.parameter) ? e.parameter : {};
       }
     } else if (e && e.parameter) {
       data = e.parameter;
     }
-    
+
+    var action = String(data.action || (e && e.parameter && e.parameter.action) || "").toLowerCase();
+
+    // 1. LIST active orders in Google Sheet (used by /sheet 2-way sync)
+    if (action === "list") {
+      var lastRow = sheet.getLastRow();
+      var rows = [];
+      if (lastRow > 1) {
+        var values = sheet.getRange(2, 1, lastRow - 1, 14).getValues();
+        for (var i = 0; i < values.length; i++) {
+          var oid = String(values[i][0] || "").trim();
+          if (oid) {
+            rows.push({
+              orderId: oid,
+              status: String(values[i][13] || "Pending").trim()
+            });
+          }
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({
+        result: "ok",
+        orders: rows
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 2. DELETE an order row when deleted from /sheet
+    if (action === "delete") {
+      var delId = String(data.orderId || (e && e.parameter && e.parameter.orderId) || "").trim();
+      var deleted = false;
+      if (delId && sheet.getLastRow() > 1) {
+        var idCol = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
+        for (var d = idCol.length - 1; d >= 0; d--) {
+          if (String(idCol[d][0]).trim() === delId) {
+            sheet.deleteRow(d + 2);
+            deleted = true;
+          }
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({
+        result: "ok",
+        deleted: deleted
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 3. UPDATE status when changed in /sheet
+    if (action === "updatestatus") {
+      var updId = String(data.orderId || (e && e.parameter && e.parameter.orderId) || "").trim();
+      var nextStatus = String(data.status || (e && e.parameter && e.parameter.status) || "").trim();
+      var updated = false;
+      if (updId && nextStatus && sheet.getLastRow() > 1) {
+        var ids = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
+        for (var u = 0; u < ids.length; u++) {
+          if (String(ids[u][0]).trim() === updId) {
+            sheet.getRange(u + 2, 14).setValue(nextStatus);
+            updated = true;
+          }
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({
+        result: "ok",
+        updated: updated
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 4. CREATE / append new order
     if (!data.name && !data.phone && !data.orderId) {
-      return ContentService.createTextOutput(JSON.stringify({ "result": "ignored_empty" }))
+      return ContentService.createTextOutput(JSON.stringify({ result: "ignored_empty" }))
         .setMimeType(ContentService.MimeType.JSON);
     }
 
     var targetOrderId = String(data.orderId || "");
     if (targetOrderId) {
-      var lastRow = sheet.getLastRow();
-      if (lastRow > 1) {
-        var existingIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-        for (var i = 0; i < existingIds.length; i++) {
-          if (String(existingIds[i][0]) === targetOrderId) {
-            return ContentService.createTextOutput(JSON.stringify({ "result": "already_exists" }))
+      var curLastRow = sheet.getLastRow();
+      if (curLastRow > 1) {
+        var existingIds = sheet.getRange(2, 1, curLastRow - 1, 1).getValues();
+        for (var k = 0; k < existingIds.length; k++) {
+          if (String(existingIds[k][0]) === targetOrderId) {
+            return ContentService.createTextOutput(JSON.stringify({ result: "already_exists" }))
               .setMimeType(ContentService.MimeType.JSON);
           }
         }
       }
     }
-    
+
     sheet.appendRow([
       targetOrderId || ("EGG-" + Math.floor(100000 + Math.random() * 900000)),
       data.timestamp || new Date().toLocaleString(),
@@ -320,11 +397,11 @@ function handleRequest(e) {
       data.orderBump || "No",
       data.status || "Pending"
     ]);
-    
-    return ContentService.createTextOutput(JSON.stringify({ "result": "success" }))
+
+    return ContentService.createTextOutput(JSON.stringify({ result: "success" }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": err.toString() }))
+    return ContentService.createTextOutput(JSON.stringify({ result: "error", error: err.toString() }))
       .setMimeType(ContentService.MimeType.JSON);
   }
 }

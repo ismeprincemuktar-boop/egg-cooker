@@ -21,7 +21,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
       <div className="max-w-5xl mx-auto text-center space-y-8">
         <div className="space-y-3">
           <h2 className="text-3xl sm:text-5xl font-black uppercase text-[#021d3a] tracking-tight leading-tight">
-            CHOOSE YOUR PACKAGE & SAVE UP TO ₦40,000
+            CHOOSE YOUR PACKAGE & SAVE UP TO ₦45,000
           </h2>
           <p className="text-slate-600 text-lg sm:text-2xl max-w-2xl mx-auto font-medium">
             Free Express Delivery Nationwide · Pay Cash or Transfer on Delivery

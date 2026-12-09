@@ -63,13 +63,18 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
 
       // Meta / Facebook Pixel Purchase Event
       if (typeof (window as any).fbq === 'function') {
-        (window as any).fbq('track', 'Purchase', {
-          value: numericAmount,
-          currency: 'NGN',
-          content_name: lastOrderRecord.packageTitle,
-          content_type: 'product',
-          order_id: lastOrderRecord.id,
-        });
+        (window as any).fbq(
+          'track',
+          'Purchase',
+          {
+            value: numericAmount,
+            currency: 'NGN',
+            content_name: lastOrderRecord.packageTitle,
+            content_type: 'product',
+            order_id: lastOrderRecord.id,
+          },
+          { eventID: lastOrderRecord.id }
+        );
       }
 
       // Google Analytics (GTag) Purchase Event
