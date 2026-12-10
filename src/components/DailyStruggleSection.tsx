@@ -75,7 +75,7 @@ export const DailyStruggleSection: React.FC<DailyStruggleSectionProps> = ({ onOr
           <OrderCtaButton
             onClick={onOrderClick}
             label="Make My Morning Easier"
-            sublabel="Payment on Delivery"
+            sublabel="Free Delivery · Payment on Delivery"
             variant="navy"
           />
         </div>

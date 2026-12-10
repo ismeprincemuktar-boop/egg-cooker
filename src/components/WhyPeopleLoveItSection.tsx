@@ -52,7 +52,7 @@ export const WhyPeopleLoveItSection: React.FC<WhyPeopleLoveItSectionProps> = ({ 
           <OrderCtaButton
             onClick={onOrderClick}
             label="Order Now!"
-            sublabel="Payment on Delivery"
+            sublabel="Free Delivery · Payment on Delivery"
             variant="yellow"
           />
         </div>

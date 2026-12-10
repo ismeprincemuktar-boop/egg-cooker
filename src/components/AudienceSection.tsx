@@ -79,7 +79,7 @@ export const AudienceSection: React.FC<AudienceSectionProps> = ({ onOrderClick }
           <OrderCtaButton
             onClick={onOrderClick}
             label="Claim Today's Offer"
-            sublabel="Payment on Delivery"
+            sublabel="Free Delivery · Payment on Delivery"
             variant="navy"
           />
         </div>

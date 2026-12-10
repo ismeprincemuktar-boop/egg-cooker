@@ -102,7 +102,7 @@ export const TrustSection: React.FC<TrustSectionProps> = ({ onOrderClick }) => {
           <OrderCtaButton
             onClick={onOrderClick}
             label="Order Now!"
-            sublabel="Pay On Delivery Nationwide"
+            sublabel="Free Delivery · Pay On Delivery Nationwide"
             variant="navy"
           />
         </div>

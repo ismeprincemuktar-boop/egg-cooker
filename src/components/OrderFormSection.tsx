@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { PRICING_PACKAGES, NIGERIAN_STATES } from '../data/landingData';
 import { OrderFormData, PricingPackage, ContactSettings, OrderRecord } from '../types';
-import { ShoppingCart, Lock, AlertCircle, X, CheckCircle2, MessageSquare } from 'lucide-react';
+import { ShoppingCart, AlertCircle, X, CheckCircle2, MessageSquare, Truck, ShieldCheck } from 'lucide-react';
 
 interface OrderFormSectionProps {
   contact: ContactSettings;
@@ -323,7 +323,7 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
         {/* Section Header */}
         <div className="text-center space-y-3">
           <h2 className="text-3xl sm:text-5xl font-black uppercase text-[#021d3a] tracking-tight leading-tight">
-            PLACE YOUR ORDER NOW — PAY ON DELIVERY
+            PLACE YOUR ORDER NOW — FREE DELIVERY · PAY ON DELIVERY
           </h2>
 
           <p className="text-slate-600 text-lg sm:text-2xl max-w-2xl mx-auto font-medium">
@@ -496,27 +496,29 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-4 sm:py-5 px-6 rounded-full bg-[#f8e71c] hover:bg-[#fef08a] text-slate-950 font-black text-lg sm:text-xl shadow-[0_12px_32px_rgba(248,231,28,0.3)] active:scale-95 transition-all flex flex-col items-center justify-center disabled:opacity-50 cursor-pointer"
+              className="w-full py-4 sm:py-5 px-6 rounded-full bg-[#f8e71c] hover:bg-[#fef08a] text-slate-950 font-black text-lg sm:text-xl shadow-[0_12px_32px_rgba(248,231,28,0.3)] active:scale-95 transition-all flex items-center justify-center disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <div className="w-6 h-6 border-3 border-slate-950 border-t-transparent rounded-full animate-spin" />
               ) : (
-                <>
-                  <span className="flex items-center justify-center gap-2.5 leading-none">
-                    <ShoppingCart className="w-6 h-6 fill-slate-950" />
-                    <span>Complete Order Now!</span>
-                  </span>
-                  <span className="text-xs font-semibold text-slate-900 mt-1">
-                    Payment on Delivery
-                  </span>
-                </>
+                <span className="flex items-center justify-center gap-2.5 leading-none">
+                  <ShoppingCart className="w-6 h-6 fill-slate-950 shrink-0" />
+                  <span>PLACE MY ORDER — ₦{totalPrice.toLocaleString()}</span>
+                </span>
               )}
             </button>
 
-            {/* Security Guarantee Note */}
-            <div className="flex items-center justify-center gap-2 text-xs text-white/80 pt-1">
-              <Lock className="w-4 h-4 text-[#f8e71c]" />
-              <span>100% Secure · Pay Cash or Bank Transfer Upon Delivery</span>
+            {/* Free Delivery & Payment on Delivery under button */}
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm font-semibold text-white/90 pt-1">
+              <span className="flex items-center gap-1.5">
+                <Truck className="w-4 h-4 text-[#f8e71c] shrink-0" />
+                <span>Free Delivery</span>
+              </span>
+              <span aria-hidden="true" className="text-white/40">·</span>
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#f8e71c] shrink-0" />
+                <span>Payment on Delivery</span>
+              </span>
             </div>
           </form>
         </div>

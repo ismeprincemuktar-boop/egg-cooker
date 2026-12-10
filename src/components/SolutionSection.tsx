@@ -72,7 +72,7 @@ export const SolutionSection: React.FC<SolutionSectionProps> = ({ onOrderClick }
           <OrderCtaButton
             onClick={onOrderClick}
             label="Order Now!"
-            sublabel="Payment on Delivery"
+            sublabel="Free Delivery · Payment on Delivery"
             variant="yellow"
           />
         </div>

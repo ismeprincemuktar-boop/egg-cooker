@@ -81,7 +81,7 @@ export const VideoDemoSection: React.FC<VideoDemoSectionProps> = ({ onOrderClick
           <OrderCtaButton
             onClick={onOrderClick}
             label="Order Now!"
-            sublabel="Payment on Delivery"
+            sublabel="Free Delivery · Payment on Delivery"
             variant="navy"
           />
         </div>

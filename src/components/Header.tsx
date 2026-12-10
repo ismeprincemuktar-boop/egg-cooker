@@ -24,9 +24,9 @@ export const Header: React.FC<HeaderProps> = ({ contact }) => {
             <Truck className="w-4 h-4 text-amber-600" />
             <span>Free Express Delivery</span>
           </div>
-          <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200/80 px-3 py-1 rounded-full text-emerald-900 font-bold">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>Pay On Delivery</span>
+          <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200/80 px-2.5 sm:px-3 py-1 rounded-full text-emerald-900 font-bold whitespace-nowrap">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>Free Delivery · Pay On Delivery</span>
           </div>
         </div>
       </div>

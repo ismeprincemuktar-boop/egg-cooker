@@ -36,7 +36,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               aspectRatio="aspect-square"
               className="w-full rounded-none"
               description="Egg cooker, retail box, and free measuring cup on kitchen counter"
-              caption="1 Unit Special Promo + Free Cup — ₦45,000"
+              caption="1 Unit Egg Cooker + Free Measuring Cup — ₦45,000"
             />
           </div>
           <div className="rounded-2xl overflow-hidden border-2 border-[#021d3a] shadow-lg bg-white">
@@ -86,24 +86,15 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   </div>
 
                   <div>
-                    <div className="flex items-baseline gap-2.5">
-                      <span
-                        className={`text-3xl sm:text-4xl font-black font-mono ${
-                          highlight ? 'text-[#f8e71c]' : 'text-[#021d3a]'
-                        }`}
-                      >
-                        ₦{pkg.offerPrice.toLocaleString()}
-                      </span>
-                      <span
-                        className={`text-sm font-mono line-through ${
-                          highlight ? 'text-white/50' : 'text-slate-400'
-                        }`}
-                      >
-                        ₦{pkg.originalPrice.toLocaleString()}
-                      </span>
-                    </div>
+                    <span
+                      className={`text-3xl sm:text-4xl font-black font-mono ${
+                        highlight ? 'text-[#f8e71c]' : 'text-[#021d3a]'
+                      }`}
+                    >
+                      ₦{pkg.offerPrice.toLocaleString()}
+                    </span>
                     <p className={`text-xs font-bold mt-1 ${highlight ? 'text-[#f8e71c]' : 'text-emerald-700'}`}>
-                      You Save ₦{pkg.savingAmount.toLocaleString()}
+                      {pkg.perUnitText}
                     </p>
                   </div>
 
@@ -147,7 +138,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           <OrderCtaButton
             onClick={onOrderNowClick}
             label="Order Now!"
-            sublabel="Payment on Delivery"
+            sublabel="Free Delivery · Payment on Delivery"
             variant="navy"
           />
         </div>

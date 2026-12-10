@@ -63,7 +63,7 @@ function sendKudiSmsConfirmation(order: Required<OrderPayload>): boolean {
   const gateway = (process.env.KUDISMS_GATEWAY || "2").trim();
   const firstName = order.name.split(/\s+/)[0] || "Customer";
   const smsAmount = String(order.totalAmount).replace(/₦/g, "NGN ");
-  const message = `Hello ${firstName}, your EGG COOKER order ${order.id} (${order.packageTitle} - ${smsAmount}, Pay on Delivery) is confirmed. Our dispatch rider will call you before delivery. Questions? Call/Chat: 07025669554.`;
+  const message = `Hello ${firstName}, your EGG COOKER order ${order.id} (${order.packageTitle} - ${smsAmount}, Free Delivery & Pay on Delivery) is confirmed. Our dispatch rider will call you before delivery. Questions? Call/Chat: 07025669554.`;
 
   fetch("https://my.kudisms.net/api/sms", {
     method: "POST",

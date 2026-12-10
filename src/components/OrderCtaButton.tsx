@@ -12,7 +12,7 @@ interface OrderCtaButtonProps {
 export const OrderCtaButton: React.FC<OrderCtaButtonProps> = ({
   onClick,
   label = 'Order Now!',
-  sublabel = 'Payment on Delivery',
+  sublabel = 'Free Delivery · Payment on Delivery',
   variant = 'yellow',
   className = '',
 }) => {

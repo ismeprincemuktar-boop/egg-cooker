@@ -12,34 +12,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOrderClick }) => {
     <section className="relative overflow-hidden bg-[#021d3a] text-white pt-10 pb-14 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto text-center space-y-6 relative z-10">
         {/* Top Intro Eyebrow matching reference */}
-        <p className="text-sm sm:text-base font-bold uppercase tracking-[0.28em] text-white/95">
-          INTRODUCING
+        <p className="text-xs sm:text-sm font-bold uppercase tracking-[0.22em] text-white/90">
+          COOK FASTER · SAVE GAS · ZERO KITCHEN STRESS
         </p>
 
-        {/* Bold Yellow Uppercase Headline */}
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-[1.08] text-[#f8e71c]">
-          THE AUTOMATIC ELECTRIC EGG COOKER + FREE MEASURING CUP
+        {/* Bold Yellow Uppercase Multi-Angle Hook Headline */}
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-[1.08] text-[#f8e71c]">
+          PERFECT EGGS WITH ONE BUTTON — SAVE GAS, SAVE TIME &amp; NEVER BURN A POT AGAIN!
         </h1>
 
         {/* Clean Crisp White Subheading */}
-        <p className="text-xl sm:text-3xl font-medium text-white tracking-tight">
-          Boils 6 Perfect Eggs in 8 Minutes
+        <p className="text-lg sm:text-2xl font-medium text-white tracking-tight max-w-2xl mx-auto">
+          Steam up to 6 soft, medium, or hard-boiled eggs in 8 minutes — easy-peel shells &amp; automatic shut-off.
         </p>
-
-        {/* Primary Double-Line Pill CTA Button */}
-        <div className="pt-2">
-          <OrderCtaButton
-            onClick={onOrderClick}
-            label="Order Now!"
-            sublabel="Payment on Delivery"
-            variant="yellow"
-          />
-        </div>
-
-        {/* Bold Yellow Secondary Statement Headline */}
-        <h2 className="text-xl sm:text-2xl lg:text-3xl font-black uppercase tracking-wide leading-snug text-[#f8e71c] pt-2 max-w-2xl mx-auto">
-          EVERY MORNING MATTERS. SAVE TIME & GAS WITH ZERO KITCHEN STRESS
-        </h2>
 
         {/* Primary Large Image Box (HERO PHOTO 1) */}
         <div className="pt-2 max-w-xl mx-auto">
@@ -52,6 +37,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOrderClick }) => {
             />
           </div>
         </div>
+
+        {/* Primary Double-Line Pill CTA Button */}
+        <div className="pt-2">
+          <OrderCtaButton
+            onClick={onOrderClick}
+            label="Order Now!"
+            sublabel="Free Delivery · Payment on Delivery"
+            variant="yellow"
+          />
+        </div>
+
+        {/* Bold Yellow Secondary Statement Headline */}
+        <h2 className="text-xl sm:text-2xl lg:text-3xl font-black uppercase tracking-wide leading-snug text-[#f8e71c] pt-2 max-w-2xl mx-auto">
+          EVERY MORNING MATTERS. SAVE TIME & GAS WITH ZERO KITCHEN STRESS
+        </h2>
 
         {/* Extra Dual Image Boxes Row (HERO PHOTO 2 & HERO PHOTO 3) */}
         <div className="grid grid-cols-2 gap-4 max-w-xl mx-auto pt-1">

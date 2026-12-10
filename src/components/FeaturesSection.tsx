@@ -91,7 +91,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({ onOrderClick }
           <OrderCtaButton
             onClick={onOrderClick}
             label="Order Now!"
-            sublabel="Payment on Delivery"
+            sublabel="Free Delivery · Payment on Delivery"
             variant="navy"
           />
         </div>

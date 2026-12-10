@@ -175,7 +175,6 @@ export default function App() {
       <StickyBottomCta
         onOrderClick={scrollToOrderForm}
         offerPrice={selectedPackage.offerPrice}
-        originalPrice={selectedPackage.originalPrice}
       />
     </div>
   );

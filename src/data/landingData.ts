@@ -31,7 +31,7 @@ export const PRICING_PACKAGES: PricingPackage[] = [
       '1x Stainless Steel Egg Tray (6 Eggs)',
       '1 Year Manufacturer Warranty',
       'Free Express Delivery Nationwide',
-      'Pay On Delivery (No Risk)'
+      'Free Delivery · Pay On Delivery (No Risk)'
     ]
   },
   {
@@ -51,7 +51,7 @@ export const PRICING_PACKAGES: PricingPackage[] = [
       '2x Stainless Steel Trays (6 Eggs each)',
       '1 Year Manufacturer Warranty',
       'Priority VIP Express Delivery',
-      'Pay On Delivery Nationwide'
+      'Free Delivery · Pay On Delivery Nationwide'
     ]
   },
   {
@@ -71,7 +71,7 @@ export const PRICING_PACKAGES: PricingPackage[] = [
       '3x Stainless Steel Trays (6 Eggs each)',
       '1 Year Manufacturer Warranty',
       'Ultra-Fast VIP Courier Delivery',
-      'Pay On Delivery Nationwide'
+      'Free Delivery · Pay On Delivery Nationwide'
     ]
   }
 ];
@@ -241,7 +241,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-8',
     question: 'Can I pay on delivery?',
-    answer: 'Yes! We offer 100% Payment on Delivery nationwide. You inspect your package upon arrival before paying cash or transfer to the courier.'
+    answer: 'Yes! We offer 100% Free Delivery & Payment on Delivery nationwide. You inspect your package upon arrival before paying cash or transfer to the courier.'
   },
   {
     id: 'faq-9',

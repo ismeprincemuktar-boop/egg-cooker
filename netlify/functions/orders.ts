@@ -198,7 +198,7 @@ export async function handler(event: NetlifyEvent) {
     if (token && recipient.length >= 10) {
       const firstName = fullOrder.name.split(/\s+/)[0] || "Customer";
       const smsAmount = String(fullOrder.totalAmount).replace(/₦/g, "NGN ");
-      const message = `Hello ${firstName}, your EGG COOKER order ${fullOrder.id} (${fullOrder.packageTitle} - ${smsAmount}, Pay on Delivery) is confirmed. Our dispatch rider will call you before delivery. Questions? Call/Chat: 07025669554.`;
+      const message = `Hello ${firstName}, your EGG COOKER order ${fullOrder.id} (${fullOrder.packageTitle} - ${smsAmount}, Free Delivery & Pay on Delivery) is confirmed. Our dispatch rider will call you before delivery. Questions? Call/Chat: 07025669554.`;
 
       tasks.push(
         fetch("https://my.kudisms.net/api/sms", {

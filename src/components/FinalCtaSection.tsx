@@ -16,7 +16,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onOrderClick }
             MAKE YOUR MORNINGS STRESS-FREE STARTING TODAY
           </h2>
           <p className="text-lg sm:text-2xl text-white/90 font-medium max-w-2xl mx-auto">
-            Click below to lock in your promo price with Free Nationwide Delivery.
+            Click below to place your order with Free Nationwide Delivery.
           </p>
         </div>
 
@@ -44,7 +44,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onOrderClick }
           <OrderCtaButton
             onClick={onOrderClick}
             label="Order Now — ₦45,000"
-            sublabel="Payment on Delivery"
+            sublabel="Free Delivery · Payment on Delivery"
             variant="yellow"
           />
 
