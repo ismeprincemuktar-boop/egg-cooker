@@ -14,6 +14,7 @@ import { OrderFormSection } from './components/OrderFormSection';
 import { FaqSection } from './components/FaqSection';
 import { FinalCtaSection } from './components/FinalCtaSection';
 import { StickyBottomCta } from './components/StickyBottomCta';
+import { OrderToastNotification } from './components/OrderToastNotification';
 
 // Lazy-load admin sheet and Firebase SDK so storefront visitors download far less JS
 const AdminSheetPage = lazy(() =>
@@ -165,6 +166,7 @@ export default function App() {
         onOrderClick={scrollToOrderForm}
         offerPrice={selectedPackage.offerPrice}
       />
+      <OrderToastNotification />
     </div>
   );
 }
