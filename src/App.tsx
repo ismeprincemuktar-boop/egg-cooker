@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { DEFAULT_CONTACT_SETTINGS, PRICING_PACKAGES } from './data/landingData';
 import { ContactSettings, PricingPackage, OrderRecord } from './types';
 
@@ -8,19 +8,17 @@ import { VideoSection } from './components/VideoSection';
 import { DailyStruggleSection } from './components/DailyStruggleSection';
 import { SolutionSection } from './components/SolutionSection';
 import { VideoDemoSection } from './components/VideoDemoSection';
-import { FeaturesSection } from './components/FeaturesSection';
-import { GallerySection } from './components/GallerySection';
-import { AudienceSection } from './components/AudienceSection';
-import { WhyPeopleLoveItSection } from './components/WhyPeopleLoveItSection';
-import { PricingSection } from './components/PricingSection';
-import { LimitedStockSection } from './components/LimitedStockSection';
-import { FaqSection } from './components/FaqSection';
-import { OrderFormSection } from './components/OrderFormSection';
 import { TrustSection } from './components/TrustSection';
+import { PricingSection } from './components/PricingSection';
+import { OrderFormSection } from './components/OrderFormSection';
+import { FaqSection } from './components/FaqSection';
 import { FinalCtaSection } from './components/FinalCtaSection';
 import { StickyBottomCta } from './components/StickyBottomCta';
-import { AdminSheetPage } from './components/AdminSheetPage';
-import { saveOrderToFirestore } from './firebase';
+
+// Lazy-load admin sheet and Firebase SDK so storefront visitors download far less JS
+const AdminSheetPage = lazy(() =>
+  import('./components/AdminSheetPage').then((m) => ({ default: m.AdminSheetPage }))
+);
 
 function isSheetRoute(): boolean {
   const path = window.location.pathname.replace(/\/+$/, '');
@@ -98,7 +96,11 @@ export default function App() {
   }, [contact.businessName, onSheetRoute]);
 
   if (onSheetRoute) {
-    return <AdminSheetPage />;
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#f4f7fb]" />}>
+        <AdminSheetPage />
+      </Suspense>
+    );
   }
 
   const scrollToOrderForm = () => {
@@ -109,9 +111,11 @@ export default function App() {
   };
 
   const handleOrderSuccess = (record: OrderRecord) => {
-    saveOrderToFirestore(record).catch((err) => {
-      console.error('Failed to persist order to Firestore:', err);
-    });
+    import('./firebase')
+      .then(({ saveOrderToFirestore }) => saveOrderToFirestore(record))
+      .catch((err) => {
+        console.error('Failed to persist order to Firestore:', err);
+      });
   };
 
   return (
@@ -129,35 +133,20 @@ export default function App() {
         {/* SECTION 4: NAVY SOLUTION */}
         <SolutionSection onOrderClick={scrollToOrderForm} />
 
-        {/* SECTION 5: WHITE VIDEO DEMO */}
+        {/* SECTION 5: WHITE VIDEO DEMO & 3 SIMPLE STEPS */}
         <VideoDemoSection onOrderClick={scrollToOrderForm} />
 
-        {/* SECTION 6: NAVY GALLERY (9 IMAGE BOXES) */}
-        <GallerySection onOrderClick={scrollToOrderForm} />
+        {/* SECTION 6: ICE SLATE VERIFIED VIDEO REVIEWS & PROOF (BEFORE PRICING) */}
+        <TrustSection onOrderClick={scrollToOrderForm} />
 
-        {/* SECTION 7: WHITE FEATURES */}
-        <FeaturesSection onOrderClick={scrollToOrderForm} />
-
-        {/* SECTION 8: ICE SLATE AUDIENCE */}
-        <AudienceSection onOrderClick={scrollToOrderForm} />
-
-        {/* SECTION 9: NAVY WHY PEOPLE LOVE IT */}
-        <WhyPeopleLoveItSection onOrderClick={scrollToOrderForm} />
-
-        {/* SECTION 10: WHITE PRICING */}
+        {/* SECTION 7: WHITE PRICING */}
         <PricingSection
           selectedPackageId={selectedPackage.id}
           onSelectPackage={setSelectedPackage}
           onOrderNowClick={scrollToOrderForm}
         />
 
-        {/* SECTION 11: NAVY LIMITED STOCK */}
-        <LimitedStockSection />
-
-        {/* SECTION 12: ICE SLATE FAQ */}
-        <FaqSection />
-
-        {/* SECTION 13: WHITE ORDER FORM */}
+        {/* SECTION 8: WHITE ORDER FORM */}
         <OrderFormSection
           contact={contact}
           selectedPackage={selectedPackage}
@@ -165,10 +154,10 @@ export default function App() {
           onOrderSuccess={handleOrderSuccess}
         />
 
-        {/* SECTION 14: ICE SLATE TRUST & CUSTOMER VIDEOS */}
-        <TrustSection onOrderClick={scrollToOrderForm} />
+        {/* SECTION 9: ICE SLATE FAQ */}
+        <FaqSection />
 
-        {/* SECTION 15: NAVY FINAL CTA */}
+        {/* SECTION 10: NAVY FINAL CTA */}
         <FinalCtaSection onOrderClick={scrollToOrderForm} />
       </main>
 

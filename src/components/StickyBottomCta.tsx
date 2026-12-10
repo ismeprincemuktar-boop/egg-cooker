@@ -10,16 +10,18 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
   onOrderClick,
   offerPrice,
 }) => {
-  const [hiddenAtForm, setHiddenAtForm] = useState(false);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const checkVisibility = () => {
+      const scrolledPastHero = window.scrollY > 450;
       const formEl = document.getElementById('order-form-section');
-      if (!formEl) return;
-      const rect = formEl.getBoundingClientRect();
-      // Hide sticky footer as soon as the viewport reaches the form section (and while it is on screen)
-      const inOrPastForm = rect.top <= window.innerHeight - 60 && rect.bottom >= 40;
-      setHiddenAtForm(inOrPastForm);
+      let inOrPastForm = false;
+      if (formEl) {
+        const rect = formEl.getBoundingClientRect();
+        inOrPastForm = rect.top <= window.innerHeight - 60 && rect.bottom >= 40;
+      }
+      setVisible(scrolledPastHero && !inOrPastForm);
     };
 
     checkVisibility();
@@ -48,11 +50,11 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
 
   return (
     <div
-      aria-hidden={hiddenAtForm}
+      aria-hidden={!visible}
       className={`fixed bottom-0 left-0 right-0 z-40 bg-[#021d3a]/95 backdrop-blur-md border-t border-[#f8e71c]/40 px-4 py-2.5 shadow-2xl transition-all duration-200 ${
-        hiddenAtForm
-          ? 'translate-y-full opacity-0 pointer-events-none'
-          : 'translate-y-0 opacity-100'
+        visible
+          ? 'translate-y-0 opacity-100'
+          : 'translate-y-full opacity-0 pointer-events-none'
       }`}
     >
       <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
@@ -70,7 +72,7 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
         <button
           type="button"
           onClick={onOrderClick}
-          tabIndex={hiddenAtForm ? -1 : 0}
+          tabIndex={visible ? 0 : -1}
           className="px-5 sm:px-7 py-2.5 rounded-full bg-[#f8e71c] hover:bg-[#fef08a] text-slate-950 font-black text-xs sm:text-sm tracking-tight shadow-lg active:scale-95 transition-all flex items-center gap-2 shrink-0 whitespace-nowrap cursor-pointer"
         >
           <ShoppingCart className="w-4 h-4 fill-slate-950" />

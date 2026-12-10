@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, Video, Upload, Link as LinkIcon, Check } from 'lucide-react';
+import { Image, Video, Upload, Link as LinkIcon, Check, Play } from 'lucide-react';
 
 import heroPhoto1 from '../assets/media/hero_photo_1.webp';
 import heroPhoto2 from '../assets/media/hero_photo_2.webp';
@@ -58,6 +58,7 @@ export const MediaPlaceholder: React.FC<MediaPlaceholderProps> = ({
   const [showInputModal, setShowInputModal] = useState<boolean>(false);
   const [imgError, setImgError] = useState<boolean>(false);
   const [retryCount, setRetryCount] = useState<number>(0);
+  const [videoPlaying, setVideoPlaying] = useState<boolean>(false);
 
   // Bundled local WebP assets so every image compiles into Vite dist/assets with zero external dependencies
   const defaultMedia: Record<string, string> = {
@@ -114,6 +115,7 @@ export const MediaPlaceholder: React.FC<MediaPlaceholderProps> = ({
     if (inputUrl.trim()) {
       setImgError(false);
       setRetryCount(0);
+      setVideoPlaying(false);
       setCustomUrl(inputUrl.trim());
       setShowInputModal(false);
     }
@@ -125,6 +127,7 @@ export const MediaPlaceholder: React.FC<MediaPlaceholderProps> = ({
       ? `${activeMediaUrl}${activeMediaUrl.includes('?') ? '&' : '?'}r=${retryCount}`
       : activeMediaUrl;
 
+  const isPrimaryHero = id === 'HERO PHOTO 1';
   const isHero = id.startsWith('HERO');
 
   const getTikTokId = (url: string) => {
@@ -149,32 +152,59 @@ export const MediaPlaceholder: React.FC<MediaPlaceholderProps> = ({
           <iframe
             src={`https://www.tiktok.com/embed/v2/${tikTokId}`}
             title={description || id}
+            loading="lazy"
             className="w-full h-full border-0"
             allowFullScreen
             scrolling="no"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           />
         ) : youtubeId ? (
-          <iframe
-            src={`https://www.youtube.com/embed/${youtubeId}`}
-            title={description || id}
-            className="w-full h-full border-0"
-            allowFullScreen
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          />
+          videoPlaying ? (
+            <iframe
+              src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0`}
+              title={description || id}
+              className="w-full h-full border-0"
+              allowFullScreen
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setVideoPlaying(true)}
+              aria-label={`Play video: ${description || id}`}
+              className="relative w-full h-full block cursor-pointer group/play focus:outline-none"
+            >
+              <img
+                src={`https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`}
+                alt={description || id}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover group-hover/play:scale-[1.03] transition-transform duration-300"
+              />
+              <div className="absolute inset-0 bg-black/35 group-hover/play:bg-black/25 transition-colors flex flex-col items-center justify-center gap-2.5 p-4">
+                <span className="w-16 h-16 rounded-full bg-[#f8e71c] text-[#021d3a] shadow-2xl flex items-center justify-center group-hover/play:scale-110 transition-transform">
+                  <Play className="w-7 h-7 fill-[#021d3a] ml-0.5" />
+                </span>
+                <span className="px-3 py-1 rounded-full bg-[#021d3a]/85 text-white text-xs font-bold tracking-wide">
+                  Tap to Play Video
+                </span>
+              </div>
+            </button>
+          )
         ) : type === 'video' && activeMediaUrl.includes('.mp4') ? (
           <video
             src={activeMediaUrl}
             controls
+            preload="metadata"
             className="w-full h-full object-cover"
           />
         ) : (
           <img
             src={imgSrc || activeMediaUrl}
             alt={description || id}
-            loading="eager"
+            loading={isHero ? 'eager' : 'lazy'}
             decoding="async"
-            fetchPriority={isHero ? 'high' : 'auto'}
+            fetchPriority={isPrimaryHero ? 'high' : 'auto'}
             referrerPolicy={customUrl ? 'no-referrer' : undefined}
             onError={() => {
               if (retryCount < 2) {
