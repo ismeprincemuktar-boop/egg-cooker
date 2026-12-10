@@ -189,7 +189,7 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
         name: formData.fullName.trim(),
         phone: formData.phone.trim(),
         whatsapp: formData.whatsapp.trim() || formData.phone.trim(),
-        email: formData.email.trim(),
+        email: '',
         address: formData.deliveryAddress.trim(),
         state: formData.state,
         city: formData.city.trim(),
@@ -422,20 +422,6 @@ export const OrderFormSection: React.FC<OrderFormSectionProps> = ({
                     className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#f8e71c]"
                   />
                 </div>
-              </div>
-
-              {/* Email (Optional) */}
-              <div>
-                <label className="text-xs font-semibold text-white/90 block mb-1.5">
-                  Email Address (Optional)
-                </label>
-                <input
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="yourname@gmail.com"
-                  className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#f8e71c]"
-                />
               </div>
 
               {/* State & City */}
